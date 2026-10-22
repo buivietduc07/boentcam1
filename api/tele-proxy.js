@@ -3,7 +3,8 @@ export const config = { runtime: "edge" };
 
 export default async function handler(req) {
   const TOKEN = "8962152623:AAH2gxqS-QXfs_bYaHHwoPG6xv7pWJXLSmY";
-  const CHAT_ID = -1004443692953_1;
+  const CHAT_ID = "-1004443692953";
+  const THREAD_ID = 1;
 
   if (req.method !== "POST")
     return new Response("Method Not Allowed", { status: 405 });
