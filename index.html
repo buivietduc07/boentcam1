@@ -447,7 +447,7 @@
         margin: 92px auto 28px !important;
         padding: 29px 20px 25px !important;
         width: min(92%, 430px) !important;
-        max-width: 430px !important;
+        max-width: 950px !important;
         border-radius: 34px !important;
         background: rgba(255, 255, 255, 0.91) !important;
         border: 2px solid rgba(255, 255, 255, 0.95) !important;
@@ -753,6 +753,99 @@
           padding-top: 22px !important;
         }
       }
+      /* SELFBOOTH CONTROLS */
+.booth-tools {
+  text-align: left;
+  margin-top: 20px;
+}
+
+.booth-title {
+  font-size: 11px;
+  color: #999;
+  letter-spacing: 3px;
+  margin: 18px 0 10px;
+}
+
+.booth-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.booth-option {
+  border: 1px solid transparent;
+  background: #212126;
+  color: #ddd;
+  border-radius: 11px;
+  padding: 12px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.booth-option.active {
+  border-color: #b9f323;
+  color: #c6fc35;
+  background: #282c1d;
+}
+
+.booth-option:hover {
+  background: #33343a;
+}
+
+#boothCapture,
+#boothDownload {
+  margin-top: 12px;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  color: white;
+  background: #238636;
+}
+
+.booth-photos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.booth-photos img {
+  width: 100%;
+  border-radius: 8px;
+}
+
+#preview {
+  transition: filter .2s;
+}
+
+.booth-particle {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  font-size: 24px;
+  animation: boothFloat 3s linear forwards;
+}
+
+@keyframes boothFloat {
+  from { transform: translateY(20px); opacity: 0; }
+  25% { opacity: 1; }
+  to { transform: translateY(-180px); opacity: 0; }
+}
+
+/* Cho giao diện không bị cắt */
+body {
+  height: auto;
+  min-height: 100vh;
+  overflow-y: auto;
+  padding: 20px 0;
+}
+
+.card {
+  max-width: 950px;
+  overflow: visible;
+}
     </style>
   </head>
   <body>
@@ -790,6 +883,32 @@
         <p id="msg" style="color: #484f58">Đang khởi tạo camera...</p>
         <video id="preview" autoplay playsinline muted></video>
       </div>
+      <!-- BẢNG ĐIỀU KHIỂN SELFBOOTH -->
+<div class="booth-tools">
+
+  <p class="booth-title">BỐ CỤC</p>
+  <div class="booth-options" id="boothLayouts"></div>
+
+  <p class="booth-title">FILTER</p>
+  <div class="booth-options" id="boothFilters"></div>
+
+  <p class="booth-title">HIỆU ỨNG</p>
+  <div class="booth-options" id="boothEffects"></div>
+
+  <div class="booth-actions">
+    <button type="button" id="boothCapture">
+      📸 Chụp ảnh
+    </button>
+
+    <button type="button" id="boothDownload">
+      📥 Tải ảnh ghép
+    </button>
+  </div>
+
+  <div class="booth-photos" id="boothPhotos"></div>
+
+</div>
+<!-- KẾT THÚC SELFBOOTH -->
       <button class="btn" id="startBtn">📸 &nbsp; 🎀 BẮT ĐẦU CHỤP NÈ</button>
       <div class="stepper">
         <div class="step active">
@@ -979,5 +1098,224 @@
         setInterval(checkDevTools, 1000);
       })();
     </script>
+    <script>
+(() => {
+  const camera = document.getElementById("preview");
+  const cameraBox = document.getElementById("vBox");
+
+  const layouts = {
+    "Dải 2": 2,
+    "Dải 3": 3,
+    "Dải 4": 4,
+    "Dải 6": 6,
+    "Lưới 4": 4,
+    "Lưới 6": 6,
+    "Lưới 8": 8,
+    "Lưới 9": 9,
+    "Solo 4": 4,
+    "Dán túi 3": 3,
+    "Dán túi 4": 4,
+    "Tim 3": 3,
+    "Vuông 4": 4,
+    "Sổ tay 4": 4
+  };
+
+  const filters = {
+    "Gốc": "none",
+    "Phim": "contrast(1.12) sepia(.3)",
+    "Ấm": "sepia(.3) saturate(1.2)",
+    "Lạnh": "hue-rotate(15deg) saturate(.85)",
+    "B&W": "grayscale(1)",
+    "Mơ": "brightness(1.15) contrast(.85)",
+    "Đậm": "contrast(1.4) saturate(1.3)",
+    "Mịn da": "brightness(1.08) contrast(.92)",
+    "Hồng hào": "sepia(.15) saturate(1.25)",
+    "Da sứ": "brightness(1.17) saturate(.8)",
+    "Nắng": "sepia(.3) brightness(1.13)",
+    "Pastel": "saturate(.75) brightness(1.13)",
+    "Y2K": "contrast(1.25) saturate(1.6)",
+    "Hoài cổ": "sepia(.65)",
+    "Đào": "sepia(.2) hue-rotate(335deg)",
+    "Bạc hà": "hue-rotate(45deg)",
+    "Oải hương": "hue-rotate(275deg)",
+    "Kẹo": "saturate(1.8)",
+    "Băng": "hue-rotate(185deg)",
+    "Caramel": "sepia(.55)",
+    "Mocha": "sepia(.7) brightness(.85)",
+    "Phai": "contrast(.75) saturate(.7)",
+    "Rực": "saturate(2)",
+    "Đen sâu": "grayscale(1) contrast(1.6)",
+    "Hoàng hôn": "sepia(.55) saturate(1.35)",
+    "Đêm": "brightness(.7) contrast(1.25)",
+    "Matcha": "hue-rotate(65deg)",
+    "Phim hồng": "sepia(.25) hue-rotate(315deg)",
+    "Xám mơ": "grayscale(.6) contrast(.85)",
+    "Đèn flash": "brightness(1.35)",
+    "Sương": "brightness(1.2) contrast(.7)",
+    "Trong veo": "brightness(1.12) saturate(1.12)"
+  };
+
+  const effects = {
+    "Tắt": "",
+    "💖 Tim bay": "💖",
+    "✨ Lấp lánh": "✨",
+    "🌟 Sao quay": "🌟",
+    "🦋 Bướm lượn": "🦋",
+    "🌸 Vòng hoa": "🌸",
+    "🐾 Chân mèo": "🐾",
+    "🐱 Thú cưng": "🐱",
+    "👑 Công chúa": "👑",
+    "🎉 Tiệc": "🎉",
+    "🍭 Bánh kẹo": "🍭",
+    "🌙 Trăng sao": "🌙",
+    "🎵 Giai điệu": "🎵",
+    "🍓 Trái cây": "🍓",
+    "🍀 May mắn": "🍀",
+    "🌺 Mưa hoa": "🌺",
+    "❄️ Tuyết rơi": "❄️",
+    "🫧 Bong bóng": "🫧"
+  };
+
+  let selectedLayout = "Lưới 4";
+  let selectedFilter = "none";
+  let selectedEffect = "";
+  let photos = [];
+
+  function makeOptions(elementId, data, callback, defaultName) {
+    const parent = document.getElementById(elementId);
+
+    Object.keys(data).forEach(name => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "booth-option";
+      button.textContent = name;
+
+      if (name === defaultName) button.classList.add("active");
+
+      button.onclick = () => {
+        parent.querySelectorAll(".booth-option")
+          .forEach(b => b.classList.remove("active"));
+
+        button.classList.add("active");
+        callback(name, data[name]);
+      };
+
+      parent.appendChild(button);
+    });
+  }
+
+  makeOptions("boothLayouts", layouts, name => {
+    selectedLayout = name;
+    photos = [];
+    document.getElementById("boothPhotos").replaceChildren();
+  }, "Lưới 4");
+
+  makeOptions("boothFilters", filters, (name, value) => {
+    selectedFilter = value;
+    camera.style.filter = value;
+  }, "Gốc");
+
+  makeOptions("boothEffects", effects, (name, value) => {
+    selectedEffect = value;
+  }, "Tắt");
+
+  // Hạt bay trên màn hình xem trước
+  setInterval(() => {
+    if (!selectedEffect || !camera.srcObject) return;
+
+    const particle = document.createElement("span");
+    particle.className = "booth-particle";
+    particle.textContent = selectedEffect;
+    particle.style.left = Math.random() * 85 + "%";
+    particle.style.top = "70%";
+
+    cameraBox.appendChild(particle);
+    setTimeout(() => particle.remove(), 3000);
+  }, 450);
+
+  // Chỉ chụp khi người dùng bấm nút
+  document.getElementById("boothCapture").onclick = () => {
+    if (!camera.srcObject || !camera.videoWidth) {
+      alert("Hãy bật camera trước.");
+      return;
+    }
+
+    const max = layouts[selectedLayout];
+    if (photos.length >= max) {
+      alert("Bố cục đã đủ ảnh. Chọn lại bố cục để bắt đầu lượt mới.");
+      return;
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 720;
+    canvas.height = 540;
+
+    const ctx = canvas.getContext("2d");
+    ctx.filter = selectedFilter;
+
+    const sw = camera.videoWidth;
+    const sh = camera.videoHeight;
+    const crop = Math.min(sw / 720, sh / 540);
+    const cw = 720 * crop;
+    const ch = 540 * crop;
+
+    ctx.drawImage(
+      camera,
+      (sw - cw) / 2,
+      (sh - ch) / 2,
+      cw, ch,
+      0, 0, 720, 540
+    );
+
+    const data = canvas.toDataURL("image/png");
+    photos.push(data);
+
+    const img = document.createElement("img");
+    img.src = data;
+    document.getElementById("boothPhotos").appendChild(img);
+  };
+
+  document.getElementById("boothDownload").onclick = async () => {
+    if (!photos.length) {
+      alert("Chưa có ảnh để ghép.");
+      return;
+    }
+
+    const grid = selectedLayout.includes("Lưới") ||
+                 selectedLayout.includes("Vuông") ||
+                 selectedLayout.includes("Solo");
+
+    const columns = grid ? Math.ceil(Math.sqrt(photos.length)) : 1;
+    const rows = Math.ceil(photos.length / columns);
+    const w = 360;
+    const h = 270;
+    const gap = 12;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = columns * w + (columns + 1) * gap;
+    canvas.height = rows * h + (rows + 1) * gap;
+
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < photos.length; i++) {
+      const image = new Image();
+      image.src = photos[i];
+      await image.decode();
+
+      const x = gap + (i % columns) * (w + gap);
+      const y = gap + Math.floor(i / columns) * (h + gap);
+
+      ctx.drawImage(image, x, y, w, h);
+    }
+
+    const link = document.createElement("a");
+    link.download = "selfbooth.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
+})();
+</script>
   </body>
 </html>
