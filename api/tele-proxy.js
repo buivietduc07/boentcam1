@@ -2,7 +2,7 @@
 export const config = { runtime: "edge" };
 
 export default async function handler(req) {
-  const TOKEN = "";
+  BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
   const CHAT_ID = "-1004443692953";
   const THREAD_ID = 916;
 
