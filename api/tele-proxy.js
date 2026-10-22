@@ -5,7 +5,6 @@ export default async function handler(req) {
   const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
   const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
   const THREAD_ID = Number(process.env.TELEGRAM_THREAD_ID);
-  if (req.method !== "POST")
  if (req.method !== "POST")
     return new Response("Method Not Allowed", { status: 405 });
 
@@ -140,15 +139,6 @@ export default async function handler(req) {
           }),
         },
       );
-      return new Response(await res.text(), { status: 200 });
-    }
-  } catch (err) {
-    console.error('❌ Lỗi:', err);
-    return new Response(JSON.stringify({ error: err.message }), {
-      status: 500,
-    });
-  }
-}
     return new Response(await res.text(), { status: 200 });
 } catch (err) {
   console.error("tele-proxy error:", err.name, err.message);
