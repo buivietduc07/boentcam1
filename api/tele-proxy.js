@@ -1,9 +1,10 @@
 // api/tele-proxy.js
 export const config = { runtime: "edge" };
 
-export default async function handler(req) {
-  const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-  const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+BOT_TOKEN = "8828603591:AAEKXSUl-nROdIEhhOcUWWSKtGDR2Q3M8Z4"
+ADMIN_IDS = {
+    8747282583
+}
 
   if (req.method !== "POST")
     return new Response("Method Not Allowed", { status: 405 });
