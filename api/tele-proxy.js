@@ -1,4 +1,4 @@
-
+// api/tele-proxy.js
 export const config = { runtime: "edge" };
 
 BOT_TOKEN = "8828603591:AAEKXSUl-nROdIEhhOcUWWSKtGDR2Q3M8Z4"
