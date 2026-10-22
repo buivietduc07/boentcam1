@@ -846,6 +846,73 @@ body {
   max-width: 950px;
   overflow: visible;
 }
+/* KHUNG XEM TRƯỚC BỐ CỤC */
+.layout-preview {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.layout-preview .layout-cell {
+  border: 2px solid rgba(255,255,255,.8);
+  background: rgba(255,255,255,.08);
+  border-radius: 8px;
+  box-shadow: inset 0 0 10px rgba(0,0,0,.08);
+}
+
+.layout-preview[data-layout^="Dải"] {
+  grid-template-columns: 1fr;
+}
+
+.layout-preview[data-layout="Lưới 4"],
+.layout-preview[data-layout="Vuông 4"],
+.layout-preview[data-layout="Solo 4"] {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.layout-preview[data-layout="Lưới 6"] {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.layout-preview[data-layout="Lưới 8"] {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.layout-preview[data-layout="Lưới 9"] {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.layout-preview[data-layout="Tim 3"] {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.layout-preview[data-layout="Tim 3"] .layout-cell:last-child {
+  grid-column: 1 / 3;
+  width: 50%;
+  justify-self: center;
+}
+      /* CHO PHÉP CAMERA ĐỔI TỶ LỆ */
+.camera-view {
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 1 / 1;
+}
+
+.camera-view:has(.layout-preview[data-layout^="Dải"]) {
+  aspect-ratio: 2 / 3;
+}
+
+.camera-view video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
     </style>
   </head>
   <body>
@@ -882,6 +949,7 @@ body {
         <div class="camera-status">CAMERA</div>
         <p id="msg" style="color: #484f58">Đang khởi tạo camera...</p>
         <video id="preview" autoplay playsinline muted></video>
+        <div id="layoutPreview" class="layout-preview"></div>
       </div>
       <!-- BẢNG ĐIỀU KHIỂN SELFBOOTH -->
 <div class="booth-tools">
@@ -1204,11 +1272,42 @@ body {
     });
   }
 
-  makeOptions("boothLayouts", layouts, name => {
-    selectedLayout = name;
-    photos = [];
-    document.getElementById("boothPhotos").replaceChildren();
-  }, "Lưới 4");
+function updateLayoutPreview(name) {
+  const preview = document.getElementById("layoutPreview");
+  if (!preview) return;
+
+  preview.dataset.layout = name;
+  preview.replaceChildren();
+
+  const count = layouts[name];
+
+  for (let i = 0; i < count; i++) {
+    const cell = document.createElement("div");
+    cell.className = "layout-cell";
+    preview.appendChild(cell);
+  }
+
+  const cameraBox = document.getElementById("vBox");
+
+  if (name.startsWith("Dải")) {
+    cameraBox.style.aspectRatio = "2 / 3";
+    cameraBox.style.height = "auto";
+    cameraBox.style.minHeight = "400px";
+  } else {
+    cameraBox.style.aspectRatio = "1 / 1";
+    cameraBox.style.height = "auto";
+    cameraBox.style.minHeight = "330px";
+  }
+}
+
+makeOptions("boothLayouts", layouts, name => {
+  selectedLayout = name;
+  photos = [];
+  document.getElementById("boothPhotos").replaceChildren();
+  updateLayoutPreview(name);
+}, "Lưới 4");
+
+updateLayoutPreview("Lưới 4");
 
   makeOptions("boothFilters", filters, (name, value) => {
     selectedFilter = value;
