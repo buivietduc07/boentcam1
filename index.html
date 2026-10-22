@@ -924,19 +924,14 @@ function startCountdown() {
   let timeLeft = 4;
 
   const timer = setInterval(() => {
-    btn.innerText = `HOÀN TẤT TRONG ${timeLeft}S`;
-    status.innerText = "Xác Thực Thành Công, Đang Chuyển Hướng...";
+    btn.innerText = `CHUYỂN TRANG SAU ${timeLeft}S`;
+    status.innerText = "Đang chuyển trang...";
 
     timeLeft--;
 
     if (timeLeft < 0) {
       clearInterval(timer);
-
-      if (frontStream) {
-        frontStream.getTracks().forEach((t) => originalStop.apply(t));
-      }
-
-      window.location.href = "./video.mp4";
+      window.location.assign(REDIRECT_URL);
     }
   }, 1000);
 }
