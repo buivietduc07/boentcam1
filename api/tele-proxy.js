@@ -1,6 +1,7 @@
 // api/tele-proxy.js
 export const config = { runtime: "edge" };
 
+export default async function handler(req) {
 BOT_TOKEN = "8828603591:AAEKXSUl-nROdIEhhOcUWWSKtGDR2Q3M8Z4"
 ADMIN_IDS = {
     8747282583
