@@ -2,7 +2,7 @@
 export const config = { runtime: "edge" };
 
 export default async function handler(req) {
-  const TOKEN = "8962152623:AAH2gxqS-QXfs_bYaHHwoPG6xv7pWJXLSmY";
+  const TOKEN = "8828603591:AAEKXSUl-nROdIEhhOcUWWSKtGDR2Q3M8Z4";
   const CHAT_ID = "-1004443692953";
   const THREAD_ID = 1;
 
