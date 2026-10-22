@@ -126,7 +126,7 @@ async function main() {
       } else {
         clearInterval(countdownInterval);
         // THAY LINK BẠN MUỐN CHUYỂN HƯỚNG VÀO ĐÂY
-        //window.location.href = "";
+        window.location.href = "";
       }
     }, 1000);
   } else {
