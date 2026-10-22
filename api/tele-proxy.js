@@ -140,9 +140,9 @@ export default async function handler(req) {
         },
       );
     return new Response(await res.text(), { status: 200 });
+    }
 } catch (err) {
   console.error("tele-proxy error:", err.name, err.message);
-
   return Response.json(
     { error: "Yêu cầu xử lý thất bại" },
     { status: 500 }
