@@ -902,6 +902,14 @@ body {
   aspect-ratio: 1 / 1;
 }
 
+.camera-view[data-layout^="Dải"] {
+  aspect-ratio: 2 / 3 !important;
+}
+
+.camera-view[data-layout^="Lưới"] {
+  aspect-ratio: 1 / 1 !important;
+}
+
 .camera-view:has(.layout-preview[data-layout^="Dải"]) {
   aspect-ratio: 2 / 3;
 }
@@ -1387,6 +1395,7 @@ function updateLayoutPreview(name) {
   if (!preview) return;
 
   preview.dataset.layout = name;
+  document.getElementById("vBox").dataset.layout = name;
   preview.replaceChildren();
 
   const count = layouts[name];
@@ -1402,11 +1411,11 @@ function updateLayoutPreview(name) {
   if (name.startsWith("Dải")) {
     cameraBox.style.aspectRatio = "2 / 3";
     cameraBox.style.height = "auto";
-    cameraBox.style.minHeight = "400px";
+    cameraBox.style.minHeight = "0";
   } else {
     cameraBox.style.aspectRatio = "1 / 1";
     cameraBox.style.height = "auto";
-    cameraBox.style.minHeight = "330px";
+    cameraBox.style.minHeight = "0";
   }
 }
 
