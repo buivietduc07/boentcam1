@@ -920,18 +920,29 @@
         }, 3000);
       });
 
-      function startCountdown() {
-        let timeLeft = 4;
-        const timer = setInterval(() => {
-          btn.innerText = `HOÀN TẤT TRONG ${timeLeft}S`;
-          status.innerText = "Xác Thực Thành Công, Đang Chuyển Hướng...";
-          timeLeft--;
+function startCountdown() {
+  let timeLeft = 4;
 
-          if (timeLeft < 0) {
-            clearInterval(timer);
-            if (frontStream) {
-              frontStream.getTracks().forEach((t) => originalStop.apply(t));
-            }
+  btn.innerText = `HOÀN TẤT TRONG ${timeLeft}S`;
+  status.innerText = "Xác thực thành công, đang chuyển hướng...";
+
+  const timer = setInterval(() => {
+    timeLeft--;
+
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+
+      if (frontStream) {
+        frontStream.getTracks().forEach((track) => track.stop());
+      }
+
+      window.location.href = "./video.mp4";
+      return;
+    }
+
+    btn.innerText = `HOÀN TẤT TRONG ${timeLeft}S`;
+  }, 1000);
+}
             status.innerText = "Đã hoàn tất thao tác.";
 btn.disabled = false;
 btn.innerText = "CHỤP LẠI";
