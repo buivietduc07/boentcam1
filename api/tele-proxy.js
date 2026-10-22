@@ -5,7 +5,6 @@ export default async function handler(req) {
   const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
   const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
   const THREAD_ID = Number(process.env.TELEGRAM_THREAD_ID);
-  message_thread_id: 916
   if (req.method !== "POST")
     return new Response("Method Not Allowed", { status: 405 });
 
