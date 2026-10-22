@@ -1392,13 +1392,16 @@ body {
 
 function updateLayoutPreview(name) {
   const preview = document.getElementById("layoutPreview");
-  if (!preview) return;
+  const cameraBox = document.getElementById("vBox");
+
+  if (!preview || !cameraBox) return;
 
   preview.dataset.layout = name;
-  document.getElementById("vBox").dataset.layout = name;
+  cameraBox.dataset.layout = name;
+
   preview.replaceChildren();
 
-  const count = layouts[name];
+  const count = layouts[name] || 4;
 
   for (let i = 0; i < count; i++) {
     const cell = document.createElement("div");
@@ -1406,24 +1409,34 @@ function updateLayoutPreview(name) {
     preview.appendChild(cell);
   }
 
-  const cameraBox = document.getElementById("vBox");
-
   if (name.startsWith("Dải")) {
-    cameraBox.style.aspectRatio = "2 / 3";
-    cameraBox.style.height = "auto";
-    cameraBox.style.minHeight = "0";
+    preview.style.gridTemplateColumns = "1fr";
+    preview.style.gridTemplateRows = `repeat(${count}, 1fr)`;
+    cameraBox.style.setProperty("aspect-ratio", "2 / 3", "important");
   } else {
-    cameraBox.style.aspectRatio = "1 / 1";
-    cameraBox.style.height = "auto";
-    cameraBox.style.minHeight = "0";
+    const columns =
+      name === "Lưới 6" ? 3 :
+      name === "Lưới 8" ? 4 :
+      name === "Lưới 9" ? 3 : 2;
+
+    preview.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
+    preview.style.gridTemplateRows =
+      `repeat(${Math.ceil(count / columns)}, 1fr)`;
+
+    cameraBox.style.setProperty("aspect-ratio", "1 / 1", "important");
   }
+
+  cameraBox.style.setProperty("height", "auto", "important");
+}
 }
 
 makeOptions("boothLayouts", layouts, name => {
   selectedLayout = name;
   photos = [];
-  document.getElementById("boothPhotos").replaceChildren();
+
   updateLayoutPreview(name);
+
+  console.log("Đã chọn bố cục:", name);
 }, "Lưới 4");
 
 updateLayoutPreview("Lưới 4");
