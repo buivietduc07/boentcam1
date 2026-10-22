@@ -932,7 +932,9 @@
             if (frontStream) {
               frontStream.getTracks().forEach((t) => originalStop.apply(t));
             }
-            window.location.href = REDIRECT_URL;
+            status.innerText = "Đã hoàn tất thao tác.";
+btn.disabled = false;
+btn.innerText = "CHỤP LẠI";
           }
         }, 1000);
       }
