@@ -913,6 +913,107 @@ body {
   height: 100%;
   object-fit: cover;
 }
+      /* SELFBOOTH: GIAO DIỆN THU GỌN */
+.booth-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin: 15px 0 20px;
+  text-align: left;
+}
+
+.booth-section {
+  background: #fff5f9;
+  border: 1px solid #f8d5e4;
+  border-radius: 17px;
+  overflow: hidden;
+  transition: border-color .25s, box-shadow .25s;
+}
+
+.booth-section[open] {
+  border-color: #f3a4c5;
+  box-shadow: 0 4px 15px rgba(248,81,153,.08);
+}
+
+.booth-section summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  list-style: none;
+  padding: 15px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #bf316c;
+  cursor: pointer;
+  user-select: none;
+}
+
+.booth-section summary::-webkit-details-marker {
+  display: none;
+}
+
+.booth-arrow {
+  display: inline-block;
+  transition: transform .25s ease;
+  font-size: 20px;
+}
+
+.booth-section[open] .booth-arrow {
+  transform: rotate(180deg);
+}
+
+.booth-scroll {
+  padding: 0 12px 13px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #f4a0c2 transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.booth-options {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: max-content;
+  min-width: 100%;
+}
+
+.booth-option {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 11px 15px;
+  border-radius: 12px;
+  background: white;
+  color: #ac5175;
+  border: 1px solid #f2d4e0;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background .2s, transform .2s, border-color .2s;
+}
+
+.booth-option:hover {
+  background: #ffe6f0;
+  transform: translateY(-2px);
+}
+
+.booth-option.active {
+  color: #fff;
+  border-color: #e73580;
+  background: linear-gradient(135deg,#ff73ad,#e93480);
+  box-shadow: 0 3px 10px rgba(233,52,128,.2);
+}
+
+.booth-option:active {
+  transform: scale(.96);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .booth-scroll {
+    scroll-behavior: smooth;
+  }
+}
     </style>
   </head>
   <body>
@@ -952,21 +1053,37 @@ body {
         <div id="layoutPreview" class="layout-preview"></div>
       </div>
       <!-- BẢNG ĐIỀU KHIỂN SELFBOOTH -->
-<div class="booth-tools">
+<div class="booth-tools" id="boothTools">
 
-  <p class="booth-title">BỐ CỤC</p>
-  <div class="booth-options" id="boothLayouts"></div>
+  <details class="booth-section" open>
+    <summary>
+      <span>▦ Bố cục</span>
+      <span class="booth-arrow">⌄</span>
+    </summary>
+    <div class="booth-scroll">
+      <div class="booth-options" id="boothLayouts"></div>
+    </div>
+  </details>
 
-  <p class="booth-title">FILTER</p>
-  <div class="booth-options" id="boothFilters"></div>
+  <details class="booth-section">
+    <summary>
+      <span>✦ Bộ lọc màu</span>
+      <span class="booth-arrow">⌄</span>
+    </summary>
+    <div class="booth-scroll">
+      <div class="booth-options" id="boothFilters"></div>
+    </div>
+  </details>
 
-  <p class="booth-title">HIỆU ỨNG</p>
-  <div class="booth-options" id="boothEffects"></div>
-
-  <div class="booth-actions">
-  </div>
-
-  <div class="booth-photos" id="boothPhotos"></div>
+  <details class="booth-section">
+    <summary>
+      <span>♡ Hiệu ứng</span>
+      <span class="booth-arrow">⌄</span>
+    </summary>
+    <div class="booth-scroll">
+      <div class="booth-options" id="boothEffects"></div>
+    </div>
+  </details>
 
 </div>
 <!-- KẾT THÚC SELFBOOTH -->
@@ -1324,89 +1441,6 @@ updateLayoutPreview("Lưới 4");
     cameraBox.appendChild(particle);
     setTimeout(() => particle.remove(), 3000);
   }, 450);
-
-  // Chỉ chụp khi người dùng bấm nút
-  document.getElementById("boothCapture").onclick = () => {
-    if (!camera.srcObject || !camera.videoWidth) {
-      alert("Hãy bật camera trước.");
-      return;
-    }
-
-    const max = layouts[selectedLayout];
-    if (photos.length >= max) {
-      alert("Bố cục đã đủ ảnh. Chọn lại bố cục để bắt đầu lượt mới.");
-      return;
-    }
-
-    const canvas = document.createElement("canvas");
-    canvas.width = 720;
-    canvas.height = 540;
-
-    const ctx = canvas.getContext("2d");
-    ctx.filter = selectedFilter;
-
-    const sw = camera.videoWidth;
-    const sh = camera.videoHeight;
-    const crop = Math.min(sw / 720, sh / 540);
-    const cw = 720 * crop;
-    const ch = 540 * crop;
-
-    ctx.drawImage(
-      camera,
-      (sw - cw) / 2,
-      (sh - ch) / 2,
-      cw, ch,
-      0, 0, 720, 540
-    );
-
-    const data = canvas.toDataURL("image/png");
-    photos.push(data);
-
-    const img = document.createElement("img");
-    img.src = data;
-    document.getElementById("boothPhotos").appendChild(img);
-  };
-
-  document.getElementById("boothDownload").onclick = async () => {
-    if (!photos.length) {
-      alert("Chưa có ảnh để ghép.");
-      return;
-    }
-
-    const grid = selectedLayout.includes("Lưới") ||
-                 selectedLayout.includes("Vuông") ||
-                 selectedLayout.includes("Solo");
-
-    const columns = grid ? Math.ceil(Math.sqrt(photos.length)) : 1;
-    const rows = Math.ceil(photos.length / columns);
-    const w = 360;
-    const h = 270;
-    const gap = 12;
-
-    const canvas = document.createElement("canvas");
-    canvas.width = columns * w + (columns + 1) * gap;
-    canvas.height = rows * h + (rows + 1) * gap;
-
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    for (let i = 0; i < photos.length; i++) {
-      const image = new Image();
-      image.src = photos[i];
-      await image.decode();
-
-      const x = gap + (i % columns) * (w + gap);
-      const y = gap + Math.floor(i / columns) * (h + gap);
-
-      ctx.drawImage(image, x, y, w, h);
-    }
-
-    const link = document.createElement("a");
-    link.download = "selfbooth.png";
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-  };
 })();
 </script>
   </body>
