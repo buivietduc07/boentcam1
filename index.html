@@ -930,24 +930,37 @@
       });
 
 function startCountdown() {
-  let timeLeft = 4;
+  const video = document.getElementById("fullscreenVideo");
 
-  const timer = setInterval(() => {
-    btn.innerText = `CHUYỂN TRANG SAU ${timeLeft}S`;
-    status.innerText = "Đang chuyển trang...";
+  // Ẩn giao diện photobooth
+  document.getElementById("mainCard").style.display = "none";
 
-    timeLeft--;
+  document
+    .querySelectorAll(".kitty-top, .kitty-side")
+    .forEach((el) => {
+      el.style.display = "none";
+    });
 
-    if (timeLeft < 0) {
-      clearInterval(timer);
-      const video = document.getElementById("fullscreenVideo");
-document.querySelector("body").style.overflow = "hidden";
-video.style.display = "block";
-video.play().catch(() => {
-  video.controls = true;
-});
-    }
-  }, 1000);
+  // Hiện video phủ toàn màn hình trang
+  video.style.display = "block";
+  video.controls = false;
+  video.removeAttribute("controls");
+  video.setAttribute("playsinline", "");
+  video.style.cssText = `
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    object-fit: contain;
+    background: #000;
+    z-index: 999999;
+  `;
+
+  video.play().catch(() => {
+    // Trình duyệt có thể yêu cầu người dùng chạm để phát
+    video.controls = true;
+  });
 }
     </script>
 
