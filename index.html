@@ -753,14 +753,17 @@
           padding-top: 22px !important;
         }
       }
-      #fullscreenVideo {
+#fullscreenVideo {
   position: fixed;
   inset: 0;
+  display: none;
   width: 100vw;
+  height: 100vh;
   height: 100dvh;
   object-fit: contain;
   background: #000;
   z-index: 999999;
+  transform: none;
 }
     </style>
   </head>
@@ -1007,12 +1010,16 @@ function startCountdown() {
         setInterval(checkDevTools, 1000);
       })();
     </script>
-    <video
+<video
   id="fullscreenVideo"
   controls
   playsinline
+  preload="auto"
   style="display:none"
 >
+  <source src="https://www.taphoachongoi.site/video.mp4" type="video/mp4">
+  Trình duyệt không hỗ trợ video.
+</video>
   <source src="./video.mp4" type="video/mp4">
 </video>
   </body>
