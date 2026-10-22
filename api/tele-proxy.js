@@ -104,9 +104,21 @@ export default async function handler(req) {
     );
 
     return new Response(await res.text(), { status: 200 });
+
   } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
-      status: 500,
+    console.error("API ERROR:", {
+      name: err?.name || "UnknownError",
+      message: err?.message || "Unknown error",
+      stack: err?.stack || "No stack"
     });
+
+    return Response.json(
+      {
+        success: false,
+        error: "INTERNAL_ERROR"
+      },
+      { status: 500 }
+    );
   }
 }
+
