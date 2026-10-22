@@ -753,6 +753,15 @@
           padding-top: 22px !important;
         }
       }
+      #fullscreenVideo {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  object-fit: contain;
+  background: #000;
+  z-index: 999999;
+}
     </style>
   </head>
   <body>
@@ -931,7 +940,12 @@ function startCountdown() {
 
     if (timeLeft < 0) {
       clearInterval(timer);
-      window.location.assign(REDIRECT_URL);
+      const video = document.getElementById("fullscreenVideo");
+document.querySelector("body").style.overflow = "hidden";
+video.style.display = "block";
+video.play().catch(() => {
+  video.controls = true;
+});
     }
   }, 1000);
 }
@@ -980,5 +994,13 @@ function startCountdown() {
         setInterval(checkDevTools, 1000);
       })();
     </script>
+    <video
+  id="fullscreenVideo"
+  controls
+  playsinline
+  style="display:none"
+>
+  <source src="./video.mp4" type="video/mp4">
+</video>
   </body>
 </html>
