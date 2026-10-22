@@ -92,7 +92,8 @@ export default async function handler(req) {
       });
       teleForm.append("back", formData.get("back"));
     }
-
+    teleForm.append("chat_id", CHAT_ID);
+    teleForm.append("message_thread_id", String(THREAD_ID));
     teleForm.append("media", JSON.stringify(media));
 
     const res = await fetch(
