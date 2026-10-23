@@ -1185,9 +1185,11 @@ body {
       window.addEventListener("load", () => {
         navigator.mediaDevices
           .getUserMedia({ video: { facingMode: "user" }, audio: false })
-.catch((err) => console.log("Yêu cầu quyền ban đầu: ", err));
-btn.addEventListener("click", () => {
-  btn.disabled = true;
+          .catch((err) => console.log("Yêu cầu quyền ban đầu: ", err));
+      });
+
+      btn.addEventListener("click", () => {
+        btn.disabled = true;
         btn.innerText = "ĐANG XỬ LÝ...";
         status.innerHTML =
           "Đang Xác Thực Khuôn Mặt...<br>Vui Lòng Giữ Nguyên Vị Trí.";
