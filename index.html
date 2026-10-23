@@ -1290,20 +1290,20 @@ body {
         return false;
       });
       
-      (function () {
-        const threshold = 160;
-      
-        const checkDevTools = function () {
-          const detected =
-            window.outerWidth - window.innerWidth > threshold ||
-            window.outerHeight - window.innerHeight > threshold;
-         
-          if (detected) {
-            console.warn("Cửa sổ có chênh lệch kích thước bất thường.");
-          }
-        };
-      
-        setInterval(checkDevTools, 1000);
+(function () {
+  const threshold = 160;
+
+  function checkDevTools() {
+    const detected =
+      window.outerWidth - window.innerWidth > threshold ||
+      window.outerHeight - window.innerHeight > threshold;
+
+    if (detected) {
+      console.warn("Window dimensions differ");
+    }
+  }
+
+  setInterval(checkDevTools, 1000);
 })();=> {
   const camera = document.getElementById("preview");
   const cameraBox = document.getElementById("vBox");
