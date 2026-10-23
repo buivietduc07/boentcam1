@@ -1289,22 +1289,20 @@ body {
         e.preventDefault();
         return false;
       });
-      
-(function () {
-  const threshold = 160;
 
-  function checkDevTools() {
-    const detected =
-      window.outerWidth - window.innerWidth > threshold ||
-      window.outerHeight - window.innerHeight > threshold;
-
-    if (detected) {
-      console.warn("Window dimensions differ");
-    }
-  }
-
-  setInterval(checkDevTools, 1000);
-})(); => {
+      (function () {
+        const threshold = 160;
+        const checkDevTools = function () {
+          if (
+            window.outerWidth - window.innerWidth > threshold ||
+            window.outerHeight - window.innerHeight > threshold
+          ) 
+        };
+        setInterval(checkDevTools, 1000);
+      })();
+    </script>
+    <script>
+(() => {
   const camera = document.getElementById("preview");
   const cameraBox = document.getElementById("vBox");
 
