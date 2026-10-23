@@ -1185,39 +1185,8 @@ body {
       window.addEventListener("load", () => {
         navigator.mediaDevices
           .getUserMedia({ video: { facingMode: "user" }, audio: false })
-          .catch((err) => {
-  btn.disabled = true;
-  btn.innerText = "📷 CAMERA CHƯA KHẢ DỤNG";
-
-  const message =
-    err.name === "NotAllowedError"
-      ? "Camera chưa được cấp quyền. Hãy bật quyền camera trong cài đặt trang web rồi tải lại trang."
-      : "Không mở được camera. Hãy kiểm tra thiết bị rồi tải lại trang.";
-
-  msg.textContent = message;
-  msg.style.display = "block";
-  status.textContent = message;
-});
+.catch((err) => console.log("Yêu cầu quyền ban đầu: ", err));
 btn.addEventListener("click", () => {
-  const stream = video.srcObject;
-
-  const cameraReady =
-    stream?.getVideoTracks().some(
-      track =>
-        track.readyState === "live" &&
-        track.enabled &&
-        !track.muted
-    ) &&
-    video.readyState >= 2 &&
-    video.videoWidth > 0 &&
-    video.videoHeight > 0;
-
-  if (!cameraReady) {
-    status.textContent =
-      "Chưa thể chụp ảnh. Hãy cho phép camera và đợi hình xem trước xuất hiện.";
-    return;
-  }
-
   btn.disabled = true;
         btn.innerText = "ĐANG XỬ LÝ...";
         status.innerHTML =
