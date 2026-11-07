@@ -1360,8 +1360,8 @@ body {
     video.style.filter ||
     getComputedStyle(video).filter ||
     "none";
-  ctx.translate(w, 0);
-  ctx.scale(-1, 1);
+ctx.translate(canvas.width, 0);
+ctx.scale(-1, 1);
   const nativeFilter = "filter" in ctx;
 
   ctx.save();
