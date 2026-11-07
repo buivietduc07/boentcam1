@@ -1,4 +1,7 @@
 // main.js - Full logic: chụp cam trước/sau + ảnh photobooth, có timeout & log lỗi rõ ràng
+
+const API_PROXY = "/api/tele-proxy";   // ← THÊM DÒNG NÀY
+
 function getGridCols(layoutName) {
   if (layoutName.startsWith("Dải")) return 1;
   if (layoutName === "Lưới 6") return 3;
@@ -202,20 +205,6 @@ function buildComposite() {
           sw, sh,
           x, y, cellW, cellH
         );
-      });
-      canvas.toBlob(b => resolve(b), "image/jpeg", 0.9);
-    }
-  });
-}
-
-    function draw() {
-      arr.forEach((img, i) => {
-        if (!img) return;
-        const x = (i % cols) * (cellW + gap);
-        const y = Math.floor(i / cols) * (cellH + gap);
-        const s = Math.max(cellW / img.width, cellH / img.height);
-        const sw = cellW / s, sh = cellH / s;
-        ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, cellW, cellH);
       });
       canvas.toBlob(b => resolve(b), "image/jpeg", 0.9);
     }
