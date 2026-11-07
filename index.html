@@ -1151,6 +1151,20 @@ body {
   display: block;
   border-radius: 6px;
 }
+#preview,
+#captureVideo {
+  object-fit: cover;
+  object-position: center center;
+  transform: scaleX(-1);
+  transform-origin: center;
+}
+
+.capture-stage {
+  flex-shrink: 0;
+  width: min(100%, 480px);
+  width: min(100%, 480px, calc((100svh - 130px) * .75));
+  aspect-ratio: 3 / 4;
+}
     </style>
   </head>
   <body>
@@ -1319,22 +1333,46 @@ body {
   let isCanceled = false;
 
   // Chụp 1 frame từ video → dataURL (lật gương + giữ filter màu)
-  function captureFrame() {
-    if (!capVideo.videoWidth) return null;
-    const w = capVideo.videoWidth;
-    const h = capVideo.videoHeight;
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d");
+ function captureFrame() {
+  const vw = capVideo.videoWidth;
+  const vh = capVideo.videoHeight;
+  if (!vw || !vh) return null;
 
-    ctx.translate(w, 0);
-    ctx.scale(-1, 1); // lật giống khung xem trước
-    if ("filter" in ctx) ctx.filter = video.style.filter || "none";
+  // Cắt chính giữa, cùng tỉ lệ với khung chụp.
+  const ratio = 3 / 4;
+  let sx = 0, sy = 0, sw = vw, sh = vh;
 
-    ctx.drawImage(capVideo, 0, 0, w, h);
-    return canvas.toDataURL("image/jpeg", 0.92);
+  if (vw / vh > ratio) {
+    sw = vh * ratio;
+    sx = (vw - sw) / 2;
+  } else {
+    sh = vw / ratio;
+    sy = (vh - sh) / 2;
   }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(sw);
+  canvas.height = Math.round(sh);
+
+  const ctx = canvas.getContext("2d");
+
+  // Lật một lần để ảnh lưu giống camera trước.
+  ctx.translate(canvas.width, 0);
+  ctx.scale(-1, 1);
+
+  if ("filter" in ctx) {
+    ctx.filter =
+      capVideo.style.filter || video.style.filter || "none";
+  }
+
+  ctx.drawImage(
+    capVideo,
+    sx, sy, sw, sh,
+    0, 0, canvas.width, canvas.height
+  );
+
+  return canvas.toDataURL("image/jpeg", 0.92);
+}
 
   function resetLayoutCells() {
     [...layoutPreview.children].forEach((cell) => cell.replaceChildren());
