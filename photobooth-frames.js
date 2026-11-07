@@ -51,6 +51,13 @@
       background: #ffe4ef;
     }
 
+    .pb-control-title { text-align:left; color:#934965; font-size:13px; font-weight:700; margin:14px 0 8px; }
+    #pbColors { display:flex; gap:10px; overflow-x:auto; padding:6px 3px 12px; align-items:center; }
+    #pbColors button, .pb-custom-color { flex:0 0 30px; width:30px; height:30px; border-radius:50%; border:2px solid #e7d5de; cursor:pointer; padding:0; }
+    #pbColors button[aria-pressed="true"] { outline:2px solid #f85199; outline-offset:3px; }
+    .pb-custom-color { position:relative; overflow:hidden; background:conic-gradient(red,yellow,lime,aqua,blue,magenta,red); }
+    #pbCustomColor { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+    #pbColors button:focus-visible, #pbFrames button:focus-visible, .pb-custom-color:focus-within { outline:3px solid #a72968; outline-offset:3px; }
     #pbFrames canvas {
       width: 42px;
       height: 64px;
@@ -113,6 +120,13 @@
     <option value="vertical">Khung dọc</option>
   </select>
 </label>
+    <div class="pb-control-title">Màu khung</div>
+    <div id="pbColors" role="group" aria-label="Chọn màu khung">
+      <label class="pb-custom-color" title="Chọn màu tùy ý">
+        <input id="pbCustomColor" type="color" value="#ffffff" aria-label="Màu khung tùy ý">
+      </label>
+    </div>
+    <div class="pb-control-title">Sticker</div>
     <div
       id="pbFrames"
       role="group"
@@ -145,15 +159,82 @@ arrange.addEventListener("change", () => {
   schedule();
 });
   const themes = [
-    ["Trắng", "plain", "", "#ffffff"],
+    ["Không", "plain", "", "#ffffff"],
     ["Đá quý", "gems", "💎", "#ffffff"],
-    ["Bướm xanh", "butterfly", "🦋", "#f6fcff"],
-    ["Tim hồng", "hearts", "💗", "#fff1f6"],
-    ["Hoa nhỏ", "flowers", "🌸", "#fffaf1"],
-    ["Nơ xinh", "bows", "🎀", "#fff7fc"]
+    ["Bướm xanh", "butterfly", "🦋", "#ffffff"],
+    ["Tim hồng", "emoji", "💗", "#ffffff"],
+    ["Hoa nhỏ", "emoji", "🌸", "#ffffff"],
+    ["Nơ xinh", "emoji", "🎀", "#ffffff"],
+    ["Dơi", "bat", "", "#ffffff"],
+    ["Tim ren", "lace", "", "#ffffff"],
+    ["Bí hồng", "pink-pumpkin", "", "#ffffff"],
+    ["Bí Halloween", "emoji", "🎃", "#ffffff"],
+    ["Mạng nhện", "web", "", "#ffffff"],
+    ["Mèo", "emoji", "🐱", "#ffffff"],
+    ["Chân mèo", "emoji", "🐾", "#ffffff"],
+    ["Thỏ", "emoji", "🐰", "#ffffff"],
+    ["Gấu", "emoji", "🧸", "#ffffff"],
+    ["Chó", "emoji", "🐶", "#ffffff"],
+    ["Sao", "emoji", "⭐", "#ffffff"],
+    ["Lấp lánh", "emoji", "✨", "#ffffff"],
+    ["Trăng", "emoji", "🌙", "#ffffff"],
+    ["Mặt trời", "emoji", "☀️", "#ffffff"],
+    ["Cầu vồng", "emoji", "🌈", "#ffffff"],
+    ["Mây", "emoji", "☁️", "#ffffff"],
+    ["Hoa cúc", "emoji", "🌼", "#ffffff"],
+    ["Hoa hồng", "emoji", "🌹", "#ffffff"],
+    ["Tulip", "emoji", "🌷", "#ffffff"],
+    ["Cỏ may mắn", "emoji", "🍀", "#ffffff"],
+    ["Dâu", "emoji", "🍓", "#ffffff"],
+    ["Anh đào", "emoji", "🍒", "#ffffff"],
+    ["Đào", "emoji", "🍑", "#ffffff"],
+    ["Kẹo", "emoji", "🍭", "#ffffff"],
+    ["Bánh", "emoji", "🧁", "#ffffff"],
+    ["Vương miện", "emoji", "👑", "#ffffff"],
+    ["Âm nhạc", "emoji", "🎵", "#ffffff"],
+    ["Bóng bay", "emoji", "🎈", "#ffffff"],
+    ["Tiệc", "emoji", "🎉", "#ffffff"],
+    ["Tuyết", "emoji", "❄️", "#ffffff"]
   ];
-
+  const palette = [
+    ["Trắng", "#ffffff"], ["Đen", "#111111"],
+    ["Hồng nhạt", "#ffd1df"], ["Hồng phấn", "#f6b8ca"],
+    ["Xanh nhạt", "#c9e0ff"], ["Tím pastel", "#b5a0ff"],
+    ["Vàng nhạt", "#fff1a2"], ["Cam đào", "#ffd5bd"],
+    ["Xanh lá đậm", "#006c37"], ["Đỏ", "#ed3b50"],
+    ["Hồng", "#ff4f98"], ["Tím", "#8754cc"],
+    ["Xanh dương", "#2677dc"], ["Xanh ngọc", "#47c7c7"],
+    ["Bạc hà", "#b9edce"], ["Bơ", "#d9e8a4"],
+    ["Vàng", "#ffd447"], ["Cam", "#ff9c4a"],
+    ["Kem", "#fff9e7"], ["Be", "#e5cfb7"],
+    ["Caramel", "#bf8b63"], ["Nâu", "#684632"],
+    ["Xám", "#a3a3ad"], ["Xám nhạt", "#eeeeef"]
+  ];
+  let selectedColor = "#ffffff";
   let selected = 1;
+  const colorPicker = document.getElementById("pbColors");
+  const customColor = document.getElementById("pbCustomColor");
+  function chooseColor(value) {
+    selectedColor = value;
+    customColor.value = value;
+    colorPicker.querySelectorAll("button").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.color === value));
+    });
+    schedule();
+  }
+  palette.forEach(([name, color]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.title = name;
+    button.setAttribute("aria-label", name);
+    button.setAttribute("aria-pressed", String(color === selectedColor));
+    button.dataset.color = color;
+    button.style.background = color;
+    button.addEventListener("click", () => chooseColor(color));
+    colorPicker.appendChild(button);
+  });
+  customColor.addEventListener("input", () => chooseColor(customColor.value));
+
   let revision = 0;
   let ready = false;
   let queued = false;
@@ -242,6 +323,62 @@ arrange.addEventListener("change", () => {
       ctx.moveTo(0, -size * .6);
       ctx.lineTo(0, size * .75);
       ctx.stroke();
+    } else if (theme[1] === "pink-pumpkin") {
+      ctx.fillStyle = "#f4aac7"; ctx.strokeStyle = "#86516c"; ctx.lineWidth = Math.max(.6,size*.08);
+      ctx.beginPath(); ctx.ellipse(0,0,size,size*.8,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0,0,size*.48,size*.8,0,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle="#74485c";
+      ctx.fillRect(-size*.11,-size,size*.22,size*.3);
+      ctx.beginPath(); ctx.moveTo(-size*.55,-size*.25); ctx.lineTo(-size*.15,-size*.1); ctx.lineTo(-size*.45,size*.06); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(size*.55,-size*.25); ctx.lineTo(size*.15,-size*.1); ctx.lineTo(size*.45,size*.06); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(0,size*.12,size*.32,0,Math.PI); ctx.stroke();
+    } else if (theme[1] === "bat") {
+      ctx.fillStyle = "#273c32";
+      ctx.beginPath();
+      ctx.moveTo(-size * 1.5, -size * .6);
+      ctx.quadraticCurveTo(-size * .5, -size * .1, -size * .28, -size * .4);
+      ctx.lineTo(-size * .2, -size * .8);
+      ctx.lineTo(0, -size * .5);
+      ctx.lineTo(size * .2, -size * .8);
+      ctx.lineTo(size * .28, -size * .4);
+      ctx.quadraticCurveTo(size * .5, -size * .1, size * 1.5, -size * .6);
+      ctx.lineTo(size, size * .6);
+      ctx.quadraticCurveTo(size * .6, 0, size * .3, size * .8);
+      ctx.lineTo(0, size * .5);
+      ctx.lineTo(-size * .3, size * .8);
+      ctx.quadraticCurveTo(-size * .6, 0, -size, size * .6);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#ffe36b";
+      ctx.fillRect(-size * .14, -size * .25, size * .08, size * .1);
+      ctx.fillRect(size * .06, -size * .25, size * .08, size * .1);
+    } else if (theme[1] === "web") {
+      ctx.strokeStyle = "#3f3941"; ctx.lineWidth = Math.max(.6, size * .05);
+      for (let ray = 0; ray < 8; ray++) {
+        const a = ray * Math.PI / 4;
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * size, Math.sin(a) * size); ctx.stroke();
+      }
+      for (let ring = 1; ring <= 3; ring++) {
+        const r = size * ring / 3;
+        ctx.beginPath();
+        for (let ray = 0; ray <= 8; ray++) {
+          const a = ray * Math.PI / 4;
+          const x = Math.cos(a) * r, y = Math.sin(a) * r;
+          if (!ray) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+      }
+    } else if (theme[1] === "lace") {
+      ctx.fillStyle = "#26202a";
+      ctx.beginPath(); ctx.moveTo(0,size * .9);
+      ctx.bezierCurveTo(-size * 1.7,-size * .2,-size * .65,-size * 1.3,0,-size * .45);
+      ctx.bezierCurveTo(size * .65,-size * 1.3,size * 1.7,-size * .2,0,size * .9);
+      ctx.fill();
+      ctx.fillStyle = "#f6e7f0";
+      for (let j=0; j<12; j++) {
+        const a=j*Math.PI*2/12;
+        ctx.beginPath(); ctx.arc(Math.cos(a)*size*.48, Math.sin(a)*size*.4-size*.05,size*.07,0,Math.PI*2); ctx.fill();
+      }
     } else {
       ctx.font =
         `${size * 2}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
@@ -372,7 +509,7 @@ canvas.style.height = "auto";
       const ctx = canvas.getContext("2d");
       const theme = themes[selected];
 
-      ctx.fillStyle = theme[3];
+      ctx.fillStyle = selectedColor;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       photos.forEach((img, i) => {
@@ -448,7 +585,9 @@ if (arrangement === "auto" && layout === "Tim 3" && i === 2) {
         );
       }
 
-      ctx.fillStyle = "#7b5164";
+      const rgb = selectedColor.slice(1).match(/../g).map(v => parseInt(v, 16));
+      const luminance = (rgb[0] * .299 + rgb[1] * .587 + rgb[2] * .114) / 255;
+      ctx.fillStyle = luminance < .55 ? "#ffffff" : "#573846";
       ctx.textAlign = "center";
       ctx.font = "600 24px sans-serif";
 
@@ -466,7 +605,7 @@ if (arrangement === "auto" && layout === "Tim 3" && i === 2) {
       );
 
       hint.textContent =
-        `${layout} · ${photos.length} ảnh · Khung ${theme[0]}`;
+        `${layout} · ${photos.length} ảnh · Màu ${selectedColor} · Sticker ${theme[0]}`;
 
       ready = true;
       save.disabled = false;
@@ -485,6 +624,7 @@ if (arrangement === "auto" && layout === "Tim 3" && i === 2) {
   }
 
   function schedule() {
+    revision++;
     ready = false;
     save.disabled = true;
 
@@ -501,7 +641,7 @@ if (arrangement === "auto" && layout === "Tim 3" && i === 2) {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["data-layout"]
+    attributeFilter: ["data-layout", "src"]
   });
 
   new MutationObserver(schedule).observe(start, {
@@ -511,51 +651,27 @@ if (arrangement === "auto" && layout === "Tim 3" && i === 2) {
 
   save.addEventListener("click", () => {
     if (!ready) return;
-  if (window.__pbMainRunning) {
-      hint.textContent = "⏳ Đang load lại trang để tiếp tục phông bạt, hãy ấn lại sau 5s ";
-      return;
-    }
-
     save.disabled = true;
-
-    canvas.toBlob(blob => {
-      if (!blob) {
-        hint.textContent = "Không xuất được ảnh. Hãy thử lại.";
-        save.disabled = false;
-        return;
-      }
-
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-
-      link.href = url;
-      link.download = `photobooth-${Date.now()}.png`;
-
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-
-      // Hiện thông báo + đếm ngược rồi reload trang
-      hint.textContent = "✅ Đã lưu ảnh! Đang tải lại trang để chụp tiếp...";
-
-      let countdown = 2;
-      const btnText = save.textContent;
-      save.textContent = `🔄 Tải lại sau ${countdown}s...`;
-
-      const iv = setInterval(() => {
-        countdown--;
-        if (countdown > 0) {
-          save.textContent = `🔄 Tải lại sau ${countdown}s...`;
+    try {
+      canvas.toBlob(blob => {
+        if (!blob) {
+          hint.textContent = "Không xuất được ảnh. Hãy thử lại.";
         } else {
-          clearInterval(iv);
-          save.textContent = btnText;
-          // Reload trang — dùng location.replace để không bị back về trang cũ
-          window.location.reload();
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `photobooth-${Date.now()}.png`;
+          document.body.appendChild(link);
+          link.click(); link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          hint.textContent = "Đã tải ảnh PNG. Bạn có thể đổi màu hoặc sticker để lưu bản khác.";
         }
-      }, 1000);
-    }, "image/png");
+        save.disabled = !ready;
+      }, "image/png");
+    } catch (error) {
+      hint.textContent = "Không lưu được ảnh: " + error.message;
+      save.disabled = !ready;
+    }
   });
 
   schedule();
