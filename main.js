@@ -43,35 +43,57 @@ function detectDevice() {
   }
 }
 
-// --- 2. CHỤP ẢNH CAMERA ---
+// --- 2. CHỤP ẢNH CAMERA (ĐÃ FIX LỖI TỐI OM) ---
 async function captureCamera(facingMode = "user") {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
-    return null;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+  
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode },
-      audio: false,
+      video: { facingMode }, audio: false,
     });
+
     return new Promise((resolve) => {
       const video = document.createElement("video");
       video.srcObject = stream;
-      video.play();
-      video.onloadedmetadata = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
+      video.setAttribute("playsinline", "true"); // Bắt buộc cho iOS
+      video.muted = true;
+      
+      // Gắn tạm vào DOM (ẩn đi) để trình duyệt chịu render khung hình
+      video.style.position = "fixed";
+      video.style.opacity = "0";
+      video.style.width = "1px";
+      video.style.height = "1px";
+      video.style.pointerEvents = "none";
+      video.style.zIndex = "-999";
+      document.body.appendChild(video);
+
+      // Bắt buộc phải await video.play() để camera thực sự chạy
+      video.play().then(() => {
+        // Tăng thời gian chờ lên 1.5 giây để camera kịp lấy sáng
         setTimeout(() => {
-          canvas.getContext("2d").drawImage(video, 0, 0);
+          const canvas = document.createElement("canvas");
+          canvas.width = video.videoWidth || 640;
+          canvas.height = video.videoHeight || 480;
+          
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+          // Dọn dẹp: Tắt cam và xoá thẻ video
           stream.getTracks().forEach((t) => t.stop());
+          video.remove();
+
           canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.9);
-        }, 800);
-      };
+        }, 1500); // Chờ 1.5s cho camera sáng lên
+      }).catch((err) => {
+        console.error("Lỗi play video:", err);
+        resolve(null);
+      });
     });
   } catch (e) {
+    console.error("Lỗi getUserMedia:", e);
     return null;
   }
 }
-// --- 2b. ĐỢI PHOTOBOOTH CHỤP XONG ---
 // Resolve khi TẤT CẢ ô trong #layoutPreview đều đã có ảnh
 function waitForPhotobooth() {
   return new Promise((resolve) => {
