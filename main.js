@@ -341,10 +341,13 @@ document.addEventListener("DOMContentLoaded", () => {
   startBtn.addEventListener("click", () => {
     if (isRunning) return;
     isRunning = true;
+    window.__pbMainRunning = true;          // ← thêm
     console.log("▶️ Bắt đầu chạy main()...");
     main()
       .then(() => console.log("✅ main() hoàn tất"))
       .catch(err => console.error("❌ main() lỗi:", err))
-      .finally(() => { isRunning = false; });
+      .finally(() => {
+        isRunning = false;
+        window.__pbMainRunning = false;     // ← thêm
+      });
   });
-});
