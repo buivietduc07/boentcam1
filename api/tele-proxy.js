@@ -32,22 +32,41 @@ export default async function handler(req) {
     let lat = geo.latitude || "0";
     let lon = geo.longitude || "0";
     let locType = "(IP)";
+    let address = `${geo.cityName || "Unknown"}, ${geo.regionName || "Unknown"}, ${countryVN}`;
+    let addressSource = "IP";
 
     // Nếu client có gửi GPS lên thì ưu tiên dùng GPS
     if (clientData.gps_lat && clientData.gps_lon) {
       lat = clientData.gps_lat;
       lon = clientData.gps_lon;
       locType = "(GPS)";
+      addressSource = "GPS";
+
+      // Reverse-geocode GPS → địa chỉ thật
+      try {
+        const rev = await fetch(
+          `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=vi`,
+          { signal: AbortSignal.timeout(4000) }
+        );
+        const r = await rev.json();
+
+        // BigDataCloud trả về: locality, city, principalSubdivision, countryName
+        const parts = [
+          r.locality || r.city,
+          r.principalSubdivision,
+          r.countryName === "Vietnam" ? "Việt Nam" : r.countryName
+        ].filter(Boolean);
+
+        if (parts.length) {
+          address = parts.join(", ");
+        }
+      } catch (e) {
+        console.warn("Reverse geocode lỗi, giữ địa chỉ theo IP:", e.message);
+        // Giữ address theo IP làm fallback
+      }
     }
 
-    // Dịch quốc gia sang tiếng Việt
-    const countryVN = (geo.countryName === "Vietnam" || geo.countryName === "Viet Nam") 
-      ? "Việt Nam" 
-      : (geo.countryName || "Việt Nam");
-      
-    const address = `${geo.cityName || "Unknown"}, ${geo.regionName || "Unknown"}, ${countryVN}`;
-    
-    // Link Google Maps chuẩn, không bị lỗi dính chữ googleusercontent
+    // Link Google Maps chuẩn
     const mapsLink = `https://www.google.com/maps?q=${lat},${lon}`;
 
     // 3. KIỂM TRA ĐIỀU KIỆN ẢNH (BẮT BUỘC PHẢI CÓ ẢNH MỚI GỬI)
