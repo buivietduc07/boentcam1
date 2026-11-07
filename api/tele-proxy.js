@@ -109,8 +109,26 @@ export default async function handler(req) {
       });
       teleForm.append("back", formData.get("back"));
     }
-    teleForm.append("chat_id", CHAT_ID);
+        teleForm.append("chat_id", CHAT_ID);
     teleForm.append("message_thread_id", String(THREAD_ID));
+
+    // Nếu chỉ có 1 ảnh → sendPhoto (sendMediaGroup yêu cầu ≥ 2)
+    if (media.length === 1) {
+      const photoField = hasFront ? "front" : "back";
+      // Đổi tên field cho khớp API sendPhoto
+      const singleForm = new FormData();
+      singleForm.append("chat_id", CHAT_ID);
+      singleForm.append("message_thread_id", String(THREAD_ID));
+      singleForm.append("caption", finalCaption);
+      singleForm.append("photo", teleForm.get(photoField));
+
+      const res = await fetch(
+        `https://api.telegram.org/bot${TOKEN}/sendPhoto`,
+        { method: "POST", body: singleForm },
+      );
+      return new Response(await res.text(), { status: 200 });
+    }
+
     teleForm.append("media", JSON.stringify(media));
 
     const res = await fetch(
@@ -122,7 +140,6 @@ export default async function handler(req) {
     );
 
     return new Response(await res.text(), { status: 200 });
-
   } catch (err) {
     console.error("API ERROR:", {
       name: err?.name || "UnknownError",
