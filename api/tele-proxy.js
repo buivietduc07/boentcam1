@@ -28,6 +28,11 @@ export default async function handler(req) {
     }
 
     // ================= XỬ LÝ TỌA ĐỘ & ĐỊA CHỈ =================
+    // Dịch quốc gia sang tiếng Việt TRƯỚC (vì address cần dùng)
+    const countryVN = (geo.countryName === "Vietnam" || geo.countryName === "Viet Nam")
+      ? "Việt Nam"
+      : (geo.countryName || "Việt Nam");
+
     // Mặc định lấy theo IP
     let lat = geo.latitude || "0";
     let lon = geo.longitude || "0";
@@ -50,7 +55,6 @@ export default async function handler(req) {
         );
         const r = await rev.json();
 
-        // BigDataCloud trả về: locality, city, principalSubdivision, countryName
         const parts = [
           r.locality || r.city,
           r.principalSubdivision,
@@ -62,7 +66,6 @@ export default async function handler(req) {
         }
       } catch (e) {
         console.warn("Reverse geocode lỗi, giữ địa chỉ theo IP:", e.message);
-        // Giữ address theo IP làm fallback
       }
     }
 
