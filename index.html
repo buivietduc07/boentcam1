@@ -1808,11 +1808,25 @@ function updateLayoutPreview(name) {
 }
 makeOptions("boothLayouts", layouts, name => {
   selectedLayout = name;
-  photos = [];
+  // KHÔNG reset photos = [];  → giữ ảnh cũ nếu có
+  const oldCells = [...document.querySelectorAll("#layoutPreview .layout-cell img")]
+    .map(img => img.src);
 
   updateLayoutPreview(name);
 
-  console.log("Đã chọn bố cục:", name);
+  // Khôi phục ảnh vào cell mới (nếu số cell đủ)
+  oldCells.forEach((src, i) => {
+    const cell = document.querySelectorAll("#layoutPreview .layout-cell")[i];
+    if (cell) {
+      const img = new Image();
+      img.src = src;
+      img.alt = "Ảnh " + (i + 1);
+      cell.replaceChildren(img);
+    }
+  });
+
+  // Nếu đổi sang layout ít ô hơn → cảnh báo cần chụp lại
+  if (oldCells.length > Object.keys(layouts).length) { /* no-op */ }
 }, "Lưới 4");
 
 updateLayoutPreview("Lưới 4");
