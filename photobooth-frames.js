@@ -130,7 +130,7 @@
     <p id="pbHint" aria-live="polite"></p>
 
     <button id="pbSave" type="button" disabled>
-      ⬇ Lưu ảnh PNG
+       Lưu ảnh
     </button>
   `;
   host.appendChild(panel);
