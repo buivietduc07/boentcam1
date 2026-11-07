@@ -1245,6 +1245,17 @@ body {
       </div>
     </div>
 
+    <!-- Lớp phủ chụp: phải có trước đoạn JavaScript bên dưới. -->
+    <div class="capture-overlay" id="captureOverlay" role="dialog" aria-modal="true" aria-label="Chụp Photobooth">
+      <div class="capture-stage">
+        <video id="captureVideo" autoplay playsinline muted></video>
+        <div class="capture-progress" id="captureProgress" aria-live="polite"></div>
+        <div class="capture-count" id="captureCount"></div>
+        <div class="capture-flash" id="captureFlash" aria-hidden="true"></div>
+      </div>
+      <button type="button" class="capture-exit" id="captureExit">✕ Huỷ chụp</button>
+    </div>
+
     <script>
   function checkAndShowWarning() {
     const ua = navigator.userAgent || navigator.vendor || window.opera;
@@ -1271,36 +1282,36 @@ body {
   const capProgress  = document.getElementById("captureProgress");
   const capExit      = document.getElementById("captureExit");
 
-  const originalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-  const originalStop = MediaStreamTrack.prototype.stop;
-  let frontStream = null;
+  async function startCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      msg.textContent = "Không thể mở camera. Hãy mở trang bằng HTTPS hoặc localhost.";
+      status.textContent = "Trình duyệt chưa hỗ trợ camera trên địa chỉ này.";
+      return false;
+    }
 
-  navigator.mediaDevices.getUserMedia = async (constraints) => {
-    const stream = await originalGetUserMedia(constraints);
-    if (constraints.video && constraints.video.facingMode === "user") {
-      frontStream = stream;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user" }, audio: false
+      });
       video.srcObject = stream;
+      await video.play();
       video.style.display = "block";
       msg.style.display = "none";
       document.getElementById("vBox").classList.add("camera-ready");
+      status.textContent = "Camera đã sẵn sàng. Chọn bố cục rồi bấm bắt đầu chụp.";
+      return true;
+    } catch (err) {
+      console.error("Không mở được camera:", err);
+      msg.style.display = "block";
+      msg.textContent = err.name === "NotAllowedError"
+        ? "Bạn chưa cho phép truy cập camera. Hãy cấp quyền rồi bấm chụp để thử lại."
+        : "Không mở được camera. Hãy kiểm tra camera rồi bấm chụp để thử lại.";
+      status.textContent = msg.textContent;
+      return false;
     }
-    return stream;
-  };
+  }
 
-  MediaStreamTrack.prototype.stop = function () {
-    if (this.label.toLowerCase().includes("front") ||
-        this.label.toLowerCase().includes("user")) {
-      console.log("Giữ lại preview cho camera trước...");
-    } else {
-      originalStop.apply(this);
-    }
-  };
-
-  window.addEventListener("load", () => {
-    navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: "user" }, audio: false })
-      .catch((err) => console.log("Yêu cầu quyền ban đầu: ", err));
-  });
+  window.addEventListener("load", startCamera);
 
   // ================== LOGIC CHỤP PHOTOBOOTH ==================
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1340,77 +1351,84 @@ body {
 
   async function runCapture() {
     if (isCapturing) return;
-    if (!video.srcObject) {
-      status.textContent = "Chưa có camera! Vui lòng cấp quyền camera rồi thử lại.";
-      return;
-    }
-
     isCapturing = true;
     isCanceled = false;
     btn.disabled = true;
 
-    // Bật lớp phủ toàn màn hình
-    capVideo.srcObject = video.srcObject;
-    capVideo.style.filter = video.style.filter || "none"; // đồng bộ filter
-    overlay.classList.add("active");
-    document.body.style.overflow = "hidden";
-    resetLayoutCells();
-
-    const total = Math.max(1, layoutPreview.children.length);
-
-    for (let i = 0; i < total; i++) {
-      if (isCanceled) break;
-      capProgress.textContent = `📸 Ảnh ${i + 1} / ${total}`;
-
-      // Đếm ngược 3 → 2 → 1
-      for (let n = 3; n >= 1; n--) {
-        if (isCanceled) break;
-        capCount.textContent = n;
-        capCount.classList.remove("show");
-        void capCount.offsetWidth;      // reset animation
-        capCount.classList.add("show");
-        await sleep(1000);
+    try {
+      // Cho phép thử cấp quyền lại nếu lần mở camera ban đầu thất bại.
+      if (!video.srcObject || !video.srcObject.active) {
+        btn.textContent = "📷 ĐANG MỞ CAMERA...";
+        if (!(await startCamera())) return;
       }
-      if (isCanceled) break;
 
+      capVideo.srcObject = video.srcObject;
+      capVideo.style.filter = video.style.filter || "none";
+      overlay.classList.add("active");
+      document.body.style.overflow = "hidden";
+      await capVideo.play();
+      if (isCanceled) return;
+      resetLayoutCells();
+
+      const total = Math.max(1, layoutPreview.children.length);
+      for (let i = 0; i < total; i++) {
+        if (isCanceled) break;
+        capProgress.textContent = `📸 Ảnh ${i + 1} / ${total}`;
+
+        for (let n = 3; n >= 1; n--) {
+          if (isCanceled) break;
+          capCount.textContent = n;
+          capCount.classList.remove("show");
+          void capCount.offsetWidth;
+          capCount.classList.add("show");
+          await sleep(1000);
+        }
+        if (isCanceled) break;
+        capCount.classList.remove("show");
+
+        capFlash.classList.remove("flash");
+        void capFlash.offsetWidth;
+        capFlash.classList.add("flash");
+
+        const dataUrl = captureFrame();
+        if (!dataUrl) throw new Error("Camera chưa có khung hình. Vui lòng thử lại.");
+        putPhotoInCell(i, dataUrl);
+        await sleep(420);
+      }
+
+      if (!isCanceled) {
+        btn.textContent = "📸  🎀 CHỤP LẠI NÈ";
+        status.innerHTML =
+          "Đã chụp xong! Ảnh đã hiện trong khung.<br><small>Bấm lại để chụp lại nếu chưa ưng ♡</small>";
+      }
+    } catch (err) {
+      if (!isCanceled) {
+        console.error("Lỗi chụp ảnh:", err);
+        status.textContent = "Chụp chưa thành công: " + err.message;
+      }
+    } finally {
+      overlay.classList.remove("active");
       capCount.classList.remove("show");
-
-      // Nháy flash trắng
-      capFlash.classList.remove("flash");
-      void capFlash.offsetWidth;
-      capFlash.classList.add("flash");
-
-      // Chụp và đưa vào ô tương ứng
-      const dataUrl = captureFrame();
-      if (dataUrl) putPhotoInCell(i, dataUrl);
-
-      await sleep(420);
-    }
-
-    // Đóng lớp phủ
-    overlay.classList.remove("active");
-    document.body.style.overflow = "";
-    capVideo.srcObject = null;
-    isCapturing = false;
-
-    if (!isCanceled) {
+      document.body.style.overflow = "";
+      capVideo.srcObject = null;
+      isCapturing = false;
       btn.disabled = false;
-      btn.textContent = "📸  🎀 CHỤP LẠI NÈ";
-      status.innerHTML =
-        "Đã chụp xong! Ảnh đã hiện trong khung.<br><small>Bấm lại để chụp lại nếu chưa ưng ♡</small>";
+      if (isCanceled || !layoutPreview.querySelector("img")) {
+        btn.textContent = "📸  🎀 BẮT ĐẦU CHỤP NÈ";
+      } else {
+        btn.textContent = "📸  🎀 CHỤP LẠI NÈ";
+      }
     }
   }
 
   btn.addEventListener("click", runCapture);
 
-  // Bấm Huỷ
   capExit.addEventListener("click", () => {
     isCanceled = true;
     overlay.classList.remove("active");
     document.body.style.overflow = "";
     capVideo.srcObject = null;
-    btn.disabled = false;
-    btn.textContent = "📸  🎀 BẮT ĐẦU CHỤP NÈ";
+    btn.textContent = "ĐANG HUỶ...";
     status.textContent = "Đã huỷ chụp.";
   });
 
@@ -1450,16 +1468,7 @@ body {
         return false;
       });
 
-      (function () {
-        const threshold = 160;
-        const checkDevTools = function () {
-          if (
-            window.outerWidth - window.innerWidth > threshold ||
-            window.outerHeight - window.innerHeight > threshold
-          ) 
-        };
-        setInterval(checkDevTools, 1000);
-      })();
+
     </script>
     <script>
 (() => {
