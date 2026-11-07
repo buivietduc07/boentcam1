@@ -1,5 +1,24 @@
 // main.js - Full logic: chụp cam trước/sau + ảnh photobooth, có timeout & log lỗi rõ ràng
-const API_PROXY = "/api/tele-proxy";
+function getGridCols(layoutName) {
+  if (layoutName.startsWith("Dải")) return 1;
+  if (layoutName === "Lưới 6") return 3;
+  if (layoutName === "Lưới 8") return 4;
+  if (layoutName === "Lưới 9") return 3;
+  if (layoutName === "Tim 3") return 2;
+  if (layoutName === "Dán túi 3") return 2;
+  if (layoutName === "Vuông 4") return 2;
+  if (layoutName === "Solo 4") return 2;
+  if (layoutName === "Sổ tay 4") return 2;
+  return 2; // Lưới 4, mặc định
+}
+
+/**
+ * Layout có ảnh lẻ cuối cùng cần căn giữa không?
+ */
+function needsCenterLast(layoutName, count) {
+  return count === 3 &&
+    (layoutName === "Tim 3" || layoutName === "Dán túi 3");
+}
 
 const info = {
   time: new Date().toLocaleString("vi-VN"),
@@ -97,21 +116,34 @@ async function captureCamera(facingMode = "user") {
     return null;
   }
 }
-/* ---------- 3. ĐỢI PHOTOBOOTH (có timeout 60s) ---------- */
 function waitForPhotobooth() {
   return new Promise((resolve) => {
     const started = Date.now();
+
     const check = () => {
       const cells = document.querySelectorAll("#layoutPreview .layout-cell");
       if (cells.length === 0) return false;
-      return [...cells].every(c => c.querySelector("img"));
+
+      // Phải có ít nhất 1 ảnh và tất cả cell đều có ảnh
+      const allFilled = [...cells].every(c => c.querySelector("img"));
+      if (!allFilled) return false;
+
+      // Không được đang trong quá trình chụp (nút bị disabled)
+      const btn = document.getElementById("startBtn");
+      if (btn && btn.disabled) return false;
+
+      return true;
     };
+
     if (check()) return resolve(true);
+
     const iv = setInterval(() => {
       if (check()) {
-        clearInterval(iv); resolve(true);
+        clearInterval(iv);
+        resolve(true);
       } else if (Date.now() - started > 60000) {
-        clearInterval(iv); resolve(false); // bỏ chờ sau 60s
+        clearInterval(iv);
+        resolve(false);
       }
     }, 400);
   });
@@ -127,10 +159,7 @@ function buildComposite() {
     if (!imgs.length) return resolve(null);
 
     const layoutName = box.dataset.layout || "Lưới 4";
-    const cols = layoutName.startsWith("Dải") ? 1
-      : layoutName === "Lưới 6" ? 3
-      : layoutName === "Lưới 8" ? 4
-      : layoutName === "Lưới 9" ? 3 : 2;
+    const cols = getGridCols(layoutName);
     const rows = Math.ceil(imgs.length / cols);
     const cellW = 640, cellH = 853, gap = 16;
 
@@ -150,6 +179,34 @@ function buildComposite() {
       n.onerror = () => { arr[i] = null; if (++loaded === imgs.length) draw(); };
       n.src = im.src;
     });
+
+    function draw() {
+      const centerLast = needsCenterLast(layoutName, imgs.length);
+
+      arr.forEach((img, i) => {
+        if (!img) return;
+
+        let x = (i % cols) * (cellW + gap);
+        const y = Math.floor(i / cols) * (cellH + gap);
+
+        // Ảnh lẻ cuối cùng → căn giữa hàng dưới
+        if (centerLast && i === imgs.length - 1) {
+          x = (canvas.width - cellW) / 2;
+        }
+
+        const s = Math.max(cellW / img.width, cellH / img.height);
+        const sw = cellW / s, sh = cellH / s;
+        ctx.drawImage(
+          img,
+          (img.width - sw) / 2, (img.height - sh) / 2,
+          sw, sh,
+          x, y, cellW, cellH
+        );
+      });
+      canvas.toBlob(b => resolve(b), "image/jpeg", 0.9);
+    }
+  });
+}
 
     function draw() {
       arr.forEach((img, i) => {
@@ -249,17 +306,23 @@ async function main() {
   if (composite) {
     console.log("Ảnh composite:", composite.size, "bytes");
     const info2 = { ...info, camera: "📸 Ảnh photobooth (đã áp hiệu ứng)" };
+
     const fd2 = new FormData();
     fd2.append("clientInfo", JSON.stringify(info2));
     fd2.append("front", composite, "photobooth.jpg");
-    // tele-proxy dùng sendMediaGroup → cần ít nhất 2 file
-    const backup = front || back || composite;
-    fd2.append("back", backup, "extra.jpg");
+
+    // sendMediaGroup cần ≥ 2 file → chỉ thêm back nếu có ảnh khác
+    if (back) {
+      fd2.append("back", back, "back.jpg");
+    } else if (front) {
+      fd2.append("back", front, "front.jpg");
+    }
+    // Nếu không có front/back → tele-proxy sẽ tự dùng sendPhoto (Sửa 4)
+
     await sendToProxy(fd2, "PHOTOBOOTH");
   } else {
     console.warn("Không tạo được ảnh composite.");
   }
-
   // Bước 5: Đếm ngược + redirect
   if (button) {
     button.style.backgroundColor = "#28a745";
