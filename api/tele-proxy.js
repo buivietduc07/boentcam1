@@ -95,7 +95,7 @@ export default async function handler(req) {
 🖥️ Hệ điều hành: ${clientData.os || "Unknown"}
 🌍 IP dân cư: ${userIP}
 🏢 ISP: ${geo.asName || "VNNIC"}
-🏙️ Địa chỉ: ${address}
+🏙️ Địa chỉ: ${address} (${addressSource})
 🌎 Quốc gia: ${countryVN}
 📍 Vĩ độ: ${lat} ${locType}
 📍 Kinh độ: ${lon} ${locType}
