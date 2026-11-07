@@ -1165,10 +1165,6 @@ body {
   width: min(100%, 480px, calc((100svh - 130px) * .75));
   aspect-ratio: 3 / 4;
 }
-      #preview,
-#captureVideo {
-  transform: none !important;
-}
     </style>
   </head>
   <body>
@@ -1364,7 +1360,8 @@ body {
     video.style.filter ||
     getComputedStyle(video).filter ||
     "none";
-
+  ctx.translate(w, 0);
+  ctx.scale(-1, 1);
   const nativeFilter = "filter" in ctx;
 
   ctx.save();
