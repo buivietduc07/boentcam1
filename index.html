@@ -1165,6 +1165,10 @@ body {
   width: min(100%, 480px, calc((100svh - 130px) * .75));
   aspect-ratio: 3 / 4;
 }
+      #preview,
+#captureVideo {
+  transform: none !important;
+}
     </style>
   </head>
   <body>
@@ -1366,11 +1370,6 @@ body {
   ctx.save();
 
   if (nativeFilter) ctx.filter = color;
-
-  // Lật một lần, giống camera trước đang xem.
-  ctx.translate(canvas.width, 0);
-  ctx.scale(-1, 1);
-
   ctx.drawImage(
     capVideo,
     sx, sy, sw, sh,
