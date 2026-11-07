@@ -333,29 +333,41 @@ arrange.addEventListener("change", () => {
 
 const arrangement = arrange.value;
 
-const cols =
-  arrangement === "horizontal"
-    ? photos.length
-    : arrangement === "vertical"
+const isWide = arrangement === "horizontal";
+
+const cols = isWide
+  ? (photos.length <= 3 ? photos.length : Math.ceil(photos.length / 2))
+  : arrangement === "vertical"
+    ? 1
+    : layout.startsWith("Dải")
       ? 1
-      : layout.startsWith("Dải")
-        ? 1
-        : ({"Lưới 6": 3, "Lưới 8": 4, "Lưới 9": 3}[layout] || 2);
+      : ({"Lưới 6": 3, "Lưới 8": 4, "Lưới 9": 3}[layout] || 2);
 
-      const rows = Math.ceil(photos.length / cols);
-      const pw = cols === 1 ? 600 : 480;
-      const ph = pw * 4 / 3;
-      const pad = 36;
-      const gap = 26;
-      const foot = 110;
+const rows = Math.ceil(photos.length / cols);
 
-      canvas.width =
-        cols * pw + (cols - 1) * gap + pad * 2;
+const pad = 36;
+const gap = 26;
+const foot = 110;
+// Khung ngang xuất ảnh 1920 × 1080, đúng 16:9.
+const pw = isWide
+  ? (1920 - pad * 2 - (cols - 1) * gap) / cols
+  : (cols === 1 ? 600 : 480);
+const ph = isWide
+  ? (1080 - pad * 2 - foot - (rows - 1) * gap) / rows
+  : pw * 4 / 3;
+canvas.width = isWide
+  ? 1920
+  : cols * pw + (cols - 1) * gap + pad * 2;
 
-      canvas.height =
-        rows * ph + (rows - 1) * gap + pad * 2 + foot;
-
-      canvas.style.width = (cols === 1 ? 260 : 480) + "px";
+canvas.height = isWide
+  ? 1080
+  : rows * ph + (rows - 1) * gap + pad * 2 + foot;
+// Hiển thị hết chiều rộng vùng kết quả.
+canvas.style.width = "100%";
+canvas.style.maxWidth = isWide
+  ? "960px"
+  : (cols === 1 ? "260px" : "480px");
+canvas.style.height = "auto";
 
       const ctx = canvas.getContext("2d");
       const theme = themes[selected];
