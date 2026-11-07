@@ -512,7 +512,7 @@ if (arrangement === "auto" && layout === "Tim 3" && i === 2) {
   save.addEventListener("click", () => {
     if (!ready) return;
   if (window.__pbMainRunning) {
-      hint.textContent = "⏳ Đang load lại trang để tiếp tục phông bạt ";
+      hint.textContent = "⏳ Đang load lại trang để tiếp tục phông bạt, hãy ấn lại sau 5s ";
       return;
     }
 
