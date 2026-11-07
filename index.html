@@ -1332,13 +1332,12 @@ body {
   let isCapturing = false;
   let isCanceled = false;
 
-  // Chụp 1 frame từ video → dataURL (lật gương + giữ filter màu)
  function captureFrame() {
   const vw = capVideo.videoWidth;
   const vh = capVideo.videoHeight;
   if (!vw || !vh) return null;
 
-  // Cắt chính giữa, cùng tỉ lệ với khung chụp.
+  // Giữ khung 3:4 và căn giữa camera trước.
   const ratio = 3 / 4;
   let sx = 0, sy = 0, sw = vw, sh = vh;
 
@@ -1351,19 +1350,26 @@ body {
   }
 
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(sw);
-  canvas.height = Math.round(sh);
+  canvas.width = Math.min(1080, Math.round(sw));
+  canvas.height = Math.round(canvas.width / ratio);
 
   const ctx = canvas.getContext("2d");
 
-  // Lật một lần để ảnh lưu giống camera trước.
+  // Lấy bộ lọc đang chọn trên camera chính.
+  const color =
+    video.style.filter ||
+    getComputedStyle(video).filter ||
+    "none";
+
+  const nativeFilter = "filter" in ctx;
+
+  ctx.save();
+
+  if (nativeFilter) ctx.filter = color;
+
+  // Lật một lần, giống camera trước đang xem.
   ctx.translate(canvas.width, 0);
   ctx.scale(-1, 1);
-
-  if ("filter" in ctx) {
-    ctx.filter =
-      capVideo.style.filter || video.style.filter || "none";
-  }
 
   ctx.drawImage(
     capVideo,
@@ -1371,9 +1377,149 @@ body {
     0, 0, canvas.width, canvas.height
   );
 
+  ctx.restore();
+
+  // Xử lý màu dự phòng nếu canvas không hỗ trợ filter.
+  if (!nativeFilter && color !== "none") {
+    const frame = ctx.getImageData(
+      0, 0, canvas.width, canvas.height
+    );
+    const p = frame.data;
+
+    for (const [, name, arg] of color.matchAll(
+      /([a-z-]+)\(([^)]+)\)/gi
+    )) {
+      const n = parseFloat(arg);
+      const a = arg.includes("%") ? n / 100 : n;
+
+      let m = [1,0,0, 0,1,0, 0,0,1];
+      let bias = 0;
+
+      if (name === "brightness") {
+        m = [a,0,0, 0,a,0, 0,0,a];
+
+      } else if (name === "contrast") {
+        m = [a,0,0, 0,a,0, 0,0,a];
+        bias = 127.5 * (1 - a);
+
+      } else if (name === "grayscale") {
+        const t = Math.max(0, Math.min(1, a));
+        const u = 1 - t;
+
+        m = [
+          u+.2126*t, .7152*t, .0722*t,
+          .2126*t, u+.7152*t, .0722*t,
+          .2126*t, .7152*t, u+.0722*t
+        ];
+
+      } else if (name === "sepia") {
+        const t = Math.max(0, Math.min(1, a));
+        const u = 1 - t;
+
+        m = [
+          u+.393*t, .769*t, .189*t,
+          .349*t, u+.686*t, .168*t,
+          .272*t, .534*t, u+.131*t
+        ];
+
+      } else if (name === "saturate") {
+        m = [
+          .213+.787*a, .715-.715*a, .072-.072*a,
+          .213-.213*a, .715+.285*a, .072-.072*a,
+          .213-.213*a, .715-.715*a, .072+.928*a
+        ];
+
+      } else if (name === "hue-rotate") {
+        let angle = n * Math.PI / 180;
+
+        if (arg.endsWith("rad")) angle = n;
+        if (arg.endsWith("turn")) angle = n * Math.PI * 2;
+        if (arg.endsWith("grad")) angle = n * Math.PI / 200;
+
+        const c = Math.cos(angle);
+        const s = Math.sin(angle);
+
+        m = [
+          .213+.787*c-.213*s,
+          .715-.715*c-.715*s,
+          .072-.072*c+.928*s,
+
+          .213-.213*c+.143*s,
+          .715+.285*c+.140*s,
+          .072-.072*c-.283*s,
+
+          .213-.213*c-.787*s,
+          .715-.715*c+.715*s,
+          .072+.928*c+.072*s
+        ];
+
+      } else {
+        continue;
+      }
+
+      for (let i = 0; i < p.length; i += 4) {
+        const r = p[i];
+        const g = p[i + 1];
+        const b = p[i + 2];
+
+        p[i] =
+          m[0]*r + m[1]*g + m[2]*b + bias;
+
+        p[i + 1] =
+          m[3]*r + m[4]*g + m[5]*b + bias;
+
+        p[i + 2] =
+          m[6]*r + m[7]*g + m[8]*b + bias;
+      }
+    }
+
+    ctx.putImageData(frame, 0, 0);
+  }
+
+  // Lấy hiệu ứng đang chọn.
+  const active = document.querySelector(
+    "#boothEffects .booth-option.active"
+  );
+
+  const label = active ? active.textContent.trim() : "";
+  const emoji =
+    label && label !== "Tắt"
+      ? label.split(/\s+/)[0]
+      : "";
+
+  // Vẽ hiệu ứng vào ảnh sau khi xử lý màu.
+  if (emoji) {
+    ctx.font =
+      Math.round(canvas.width * .085) +
+      'px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ff4f92";
+
+    const spots = [
+      [.12, .12, -.2],
+      [.85, .18,  .2],
+      [.10, .48, -.15],
+      [.89, .56,  .2],
+      [.18, .86, -.2],
+      [.80, .88,  .15]
+    ];
+
+    spots.forEach(([x, y, angle]) => {
+      ctx.save();
+      ctx.translate(
+        x * canvas.width,
+        y * canvas.height
+      );
+      ctx.rotate(angle);
+      ctx.fillText(emoji, 0, 0);
+      ctx.restore();
+    });
+  }
+
   return canvas.toDataURL("image/jpeg", 0.92);
 }
-
   function resetLayoutCells() {
     [...layoutPreview.children].forEach((cell) => cell.replaceChildren());
   }
