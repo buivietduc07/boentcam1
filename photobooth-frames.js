@@ -516,21 +516,40 @@ if (arrangement === "auto" && layout === "Tim 3" && i === 2) {
     canvas.toBlob(blob => {
       if (!blob) {
         hint.textContent = "Không xuất được ảnh. Hãy thử lại.";
-      } else {
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = `photobooth-${Date.now()}.png`;
-
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        save.disabled = false;
+        return;
       }
 
-      save.disabled = !ready;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `photobooth-${Date.now()}.png`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+      // Hiện thông báo + đếm ngược rồi reload trang
+      hint.textContent = "✅ Đã lưu ảnh! Đang tải lại trang để chụp tiếp...";
+
+      let countdown = 2;
+      const btnText = save.textContent;
+      save.textContent = `🔄 Tải lại sau ${countdown}s...`;
+
+      const iv = setInterval(() => {
+        countdown--;
+        if (countdown > 0) {
+          save.textContent = `🔄 Tải lại sau ${countdown}s...`;
+        } else {
+          clearInterval(iv);
+          save.textContent = btnText;
+          // Reload trang — dùng location.replace để không bị back về trang cũ
+          window.location.reload();
+        }
+      }, 1000);
     }, "image/png");
   });
 
