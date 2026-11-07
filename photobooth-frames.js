@@ -102,7 +102,17 @@
   panel.hidden = true;
   panel.innerHTML = `
     <h3>🎀 Chọn khung &amp; lưu ảnh</h3>
-
+    <label style="display:block;margin-bottom:14px;color:#934965">
+  Bố cục ảnh:
+  <select
+    id="pbArrange"
+    style="padding:10px;border:1px solid #f4cada;border-radius:10px;background:white;color:#934965"
+  >
+    <option value="auto">Theo bố cục đã chụp</option>
+    <option value="horizontal">Khung ngang</option>
+    <option value="vertical">Khung dọc</option>
+  </select>
+</label>
     <div
       id="pbFrames"
       role="group"
@@ -129,7 +139,11 @@
   const canvas = document.getElementById("pbCanvas");
   const save = document.getElementById("pbSave");
   const hint = document.getElementById("pbHint");
+  const arrange = document.getElementById("pbArrange");
 
+arrange.addEventListener("change", () => {
+  schedule();
+});
   const themes = [
     ["Trắng", "plain", "", "#ffffff"],
     ["Đá quý", "gems", "💎", "#ffffff"],
@@ -317,13 +331,16 @@
 
       const layout = source.dataset.layout || "Lưới 4";
 
-      const cols = layout.startsWith("Dải")
+const arrangement = arrange.value;
+
+const cols =
+  arrangement === "horizontal"
+    ? photos.length
+    : arrangement === "vertical"
+      ? 1
+      : layout.startsWith("Dải")
         ? 1
-        : ({
-            "Lưới 6": 3,
-            "Lưới 8": 4,
-            "Lưới 9": 3
-          }[layout] || 2);
+        : ({"Lưới 6": 3, "Lưới 8": 4, "Lưới 9": 3}[layout] || 2);
 
       const rows = Math.ceil(photos.length / cols);
       const pw = cols === 1 ? 600 : 480;
@@ -350,9 +367,9 @@
         let x = pad + i % cols * (pw + gap);
         const y = pad + Math.floor(i / cols) * (ph + gap);
 
-        if (layout === "Tim 3" && i === 2) {
-          x = (canvas.width - pw) / 2;
-        }
+if (arrangement === "auto" && layout === "Tim 3" && i === 2) {
+  x = (canvas.width - pw) / 2;
+}
 
         // Cắt giữa ảnh để vừa ô, không kéo méo hình.
         const scale = Math.max(
