@@ -326,7 +326,7 @@ async function main() {
         button.innerText = `Vui lòng chờ xác minh (${t}s)`;
       } else {
         clearInterval(iv);
-    button.innerText = "✅ XÁC THỰC THÀNH CÔNG";
+    button.innerText = "Bắt Đầu Chụp Nè";
       }
     }, 1000);
   }
