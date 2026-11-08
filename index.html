@@ -1369,10 +1369,10 @@ values="
 
     // Cập nhật nút + thông báo theo trạng thái GPS
     if (!window.__gpsCache) {
-      btn.textContent = "📍 CẤP QUYỀN VỊ TRÍ ĐỂ CHỤP";
+      btn.textContent = "CẤP QUYỀN CAMERA ĐỂ CHỤP";
       if (permState === "denied") {
         status.innerHTML =
-          "🚫 Bạn đã <b>chặn vĩnh viễn</b> quyền vị trí.<br>" +
+          "🚫 Bạn đã <b>chặn vĩnh viễn</b> quyền camera.<br>" +
           "<small>Vào Cài đặt trình duyệt → Quyền trang web → Vị trí → Cho phép cho trang này, rồi tải lại trang.</small>";
       } else {
         status.innerHTML =
