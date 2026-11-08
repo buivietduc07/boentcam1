@@ -229,22 +229,28 @@ async function sendToProxy(formData, label) {
     return false;
   }
 }
+/* ---------- LẤY GPS CHÍNH XÁC ---------- */
 function getPreciseLocation() {
-  // Ưu tiên dùng cache đã lấy từ index.html lúc user bấm nút
+  // Ưu tiên lấy từ biến toàn cục (đã xin quyền lúc bấm nút ở index.html)
   if (window.__gpsCache && window.__gpsCache.lat) {
     return Promise.resolve(window.__gpsCache);
   }
-  // Fallback hiếm: user vào flow khác không qua nút chụp
+  
+  // Dự phòng: Nếu không có cache thì mới gọi xin quyền lại
   return new Promise((resolve) => {
     if (!navigator.geolocation) return resolve(null);
+    
     navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({
-        lat: pos.coords.latitude,
+      (pos) => resolve({ 
+        lat: pos.coords.latitude, 
         lon: pos.coords.longitude,
         accuracy: pos.coords.accuracy
       }),
-      () => resolve(null),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+      (err) => {
+        console.warn("Người dùng từ chối hoặc lỗi lấy GPS:", err.message);
+        resolve(null);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
   });
 }
