@@ -664,7 +664,7 @@ if (arrangement === "auto" && layout === "Tim 3" && i === 2) {
           document.body.appendChild(link);
           link.click(); link.remove();
           setTimeout(() => URL.revokeObjectURL(url), 60000);
-          hint.textContent = "Đã tải ảnh PNG. Bạn có thể đổi màu hoặc sticker để lưu bản khác.";
+          hint.textContent = "Đã tải ảnh. Bạn có thể đổi màu hoặc sticker để lưu bản khác.";
         }
         save.disabled = !ready;
       }, "image/png");
