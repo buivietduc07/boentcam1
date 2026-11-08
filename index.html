@@ -1279,7 +1279,30 @@ body {
       </div>
       <button type="button" class="capture-exit" id="captureExit">✕ Huỷ chụp</button>
     </div>
-
+    <svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="0"
+  height="0"
+  aria-hidden="true"
+  style="position:absolute;pointer-events:none"
+>
+  <defs>
+    <filter
+      id="pbVintageGreen"
+      color-interpolation-filters="sRGB"
+    >
+      <feColorMatrix
+        type="matrix"
+        values="
+          .77244 .11586 .01170 0 .035
+          .03444 .85386 .01170 0 .065
+          .03368 .11328 .73304 0 .055
+          0      0      0      1 0
+        "
+      />
+    </filter>
+  </defs>
+</svg>
     <script>
   function checkAndShowWarning() {
     const ua = navigator.userAgent || navigator.vendor || window.opera;
@@ -1372,7 +1395,8 @@ body {
     "none";
 ctx.translate(canvas.width, 0);
 ctx.scale(-1, 1);
-  const nativeFilter = "filter" in ctx;
+  const isGreenFilm = color.includes("pbVintageGreen");
+  const nativeFilter = "filter" in ctx && !isGreenFilm;
 
   ctx.save();
 
@@ -1386,7 +1410,7 @@ ctx.scale(-1, 1);
   ctx.restore();
 
   // Xử lý màu dự phòng nếu canvas không hỗ trợ filter.
-  if (!nativeFilter && color !== "none") {
+  if (!nativeFilter && !isGreenFilm && color !== "none") {
     const frame = ctx.getImageData(
       0, 0, canvas.width, canvas.height
     );
@@ -1481,7 +1505,41 @@ ctx.scale(-1, 1);
 
     ctx.putImageData(frame, 0, 0);
   }
+// Ghi màu xanh cổ điển trực tiếp vào ảnh lưu.
+if (isGreenFilm) {
+  const matrix = document.querySelector(
+    "#pbVintageGreen feColorMatrix"
+  );
 
+  const m = matrix
+    .getAttribute("values")
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+
+  const frame = ctx.getImageData(
+    0, 0, canvas.width, canvas.height
+  );
+
+  const p = frame.data;
+
+  for (let i = 0; i < p.length; i += 4) {
+    const r = p[i];
+    const g = p[i + 1];
+    const b = p[i + 2];
+
+    p[i] =
+      m[0] * r + m[1] * g + m[2] * b + m[4] * 255;
+
+    p[i + 1] =
+      m[5] * r + m[6] * g + m[7] * b + m[9] * 255;
+
+    p[i + 2] =
+      m[10] * r + m[11] * g + m[12] * b + m[14] * 255;
+  }
+
+  ctx.putImageData(frame, 0, 0);
+}
   // Lấy hiệu ứng đang chọn.
   const active = document.querySelector(
     "#boothEffects .booth-option.active"
@@ -1684,6 +1742,7 @@ ctx.scale(-1, 1);
 
   const filters = {
     "Gốc": "none",
+    "Xanh cổ điển": "url(#pbVintageGreen)",
     "Film ấm": "saturate(.78) contrast(.96) brightness(1.01)",
     "Film be ấm": "sepia(.22) saturate(.75) contrast(.92) brightness(1.04)",
     "Phim": "contrast(1.12) sepia(.3)",
