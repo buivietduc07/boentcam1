@@ -1337,6 +1337,7 @@ values="
     }
 
     try {
+      // 1. Xin quyền Camera (Trình duyệt tự hiện Prompt)
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "user" }, audio: false
       });
@@ -1346,6 +1347,27 @@ values="
       msg.style.display = "none";
       document.getElementById("vBox").classList.add("camera-ready");
       status.textContent = "Camera đã sẵn sàng. Chọn bố cục rồi bấm bắt đầu chụp.";
+
+      // 2. Xin quyền Vị trí NGAY LẬP TỨC (Trình duyệt tự hiện Prompt y hệt Camera)
+      if (!window.__gpsCache) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            window.__gpsCache = {
+              lat: pos.coords.latitude,
+              lon: pos.coords.longitude,
+              accuracy: pos.coords.accuracy
+            };
+            console.log("✅ Đã lấy được GPS native:", window.__gpsCache);
+          },
+          (err) => {
+            console.warn("Người dùng từ chối vị trí hoặc lỗi:", err.message);
+            // Vẫn cho phép chụp, nhưng lưu cờ báo hiệu đã từ chối
+            window.__gpsCache = null; 
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+        );
+      }
+
       return true;
     } catch (err) {
       console.error("Không mở được camera:", err);
@@ -1357,7 +1379,6 @@ values="
       return false;
     }
   }
-
   window.addEventListener("load", async () => {
     await startCamera();
 
@@ -1691,6 +1712,24 @@ if (isGreenFilm) {
         return;
       }
 
+         // ===== CHÈN THÊM: Bắt buộc lấy Vị trí (nếu lúc mở trang chưa lấy được) =====
+      if (!window.__gpsCache) {
+        btn.textContent = "📍 ĐANG LẤY VỊ TRÍ...";
+        await new Promise((resolve) => {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              window.__gpsCache = { 
+                lat: pos.coords.latitude, 
+                lon: pos.coords.longitude, 
+                accuracy: pos.coords.accuracy 
+              };
+              resolve();
+            },
+            () => resolve(), // Dù từ chối vẫn cho chạy tiếp
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+          );
+        });
+      }
       // ===== 2. Mở camera nếu chưa có =====
       if (!video.srcObject || !video.srcObject.active) {
         btn.textContent = "📷 ĐANG MỞ CAMERA...";
