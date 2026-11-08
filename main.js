@@ -246,7 +246,7 @@ async function main() {
     return;
   }
 
-  if (status) status.innerHTML = "🔐 Đang Xác Thực Khuôn Mặt...<br><small>Vui lòng giữ nguyên vị trí.</small>";
+  if (status) status.innerHTML = "...<br><small>Vui lòng giữ nguyên vị trí.</small>";
 
   detectDevice();
   info.time = new Date().toLocaleString("vi-VN");
