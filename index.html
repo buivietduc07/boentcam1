@@ -1358,8 +1358,69 @@ values="
     }
   }
 
-  window.addEventListener("load", startCamera);
+  window.addEventListener("load", async () => {
+    await startCamera();
 
+    // Nếu GPS đã được cấp từ trước → lấy luôn, KHÔNG hiện prompt
+    const permState = await getLocationPermissionState();
+    if (permState === "granted") {
+      await requestLocationOnce();
+    }
+
+    // Cập nhật nút + thông báo theo trạng thái GPS
+    if (!window.__gpsCache) {
+      btn.textContent = "📍 CẤP QUYỀN VỊ TRÍ ĐỂ CHỤP";
+      if (permState === "denied") {
+        status.innerHTML =
+          "🚫 Bạn đã <b>chặn vĩnh viễn</b> quyền vị trí.<br>" +
+          "<small>Vào Cài đặt trình duyệt → Quyền trang web → Vị trí → Cho phép cho trang này, rồi tải lại trang.</small>";
+      } else {
+        status.innerHTML =
+          "Cần cấp quyền vị trí để tiếp tục.<br>" +
+          "<small>Bấm nút bên dưới và chọn “Cho phép”.</small>";
+      }
+    }
+  });
+  /* ===== GPS: xin 1 lần, cache lại ===== */
+  function requestLocationOnce() {
+    // Đã có cache thật (object có lat) → trả luôn
+    if (window.__gpsCache && window.__gpsCache.lat) {
+      return Promise.resolve(window.__gpsCache);
+    }
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) {
+        window.__gpsCache = null;
+        return resolve(null);
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          window.__gpsCache = {
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            accuracy: pos.coords.accuracy
+          };
+          console.log("✅ GPS cached:", window.__gpsCache);
+          resolve(window.__gpsCache);
+        },
+        (err) => {
+          console.warn("GPS bị từ chối/lỗi:", err.message);
+          window.__gpsCache = null;
+          resolve(null);
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+      );
+    });
+  }
+
+  async function getLocationPermissionState() {
+    if (!navigator.permissions?.query) return "unknown";
+    try {
+      const status = await navigator.permissions.query({ name: "geolocation" });
+      return status.state; // "granted" | "prompt" | "denied"
+    } catch {
+      return "unknown";
+    }
+  }
   // ================== LOGIC CHỤP PHOTOBOOTH ==================
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let isCapturing = false;
@@ -1597,19 +1658,44 @@ if (isGreenFilm) {
     cell.replaceChildren(img);
   }
 
-  async function runCapture() {
+   async function runCapture() {
     if (isCapturing) return;
     isCapturing = true;
     isCanceled = false;
     btn.disabled = true;
 
     try {
-      // Cho phép thử cấp quyền lại nếu lần mở camera ban đầu thất bại.
+      // ===== 1. BẮT BUỘC GPS =====
+      if (!window.__gpsCache) {
+        btn.textContent = "📍 ĐANG LẤY VỊ TRÍ...";
+        status.innerHTML =
+          "Vui lòng cấp quyền vị trí để tiếp tục.<br>" +
+          "<small>Bấm “Cho phép” khi trình duyệt hỏi.</small>";
+        await requestLocationOnce();
+      }
+
+      if (!window.__gpsCache) {
+        const permState = await getLocationPermissionState();
+
+        if (permState === "denied") {
+          status.innerHTML =
+            "🚫 Bạn đã <b>chặn vĩnh viễn</b> quyền vị trí.<br>" +
+            "<small>Vào Cài đặt trình duyệt → Quyền trang web → Vị trí → Cho phép cho trang này, rồi tải lại trang.</small>";
+          btn.textContent = "📍 CẤP QUYỀN VỊ TRÍ ĐỂ CHỤP";
+        } else {
+          status.innerHTML =
+            "⚠️ Chưa có vị trí. Cần cấp quyền vị trí để chụp.<br>" +
+            "<small>Bấm lại nút bên dưới và chọn “Cho phép”.</small>";
+          btn.textContent = "📍 THỬ LẤY VỊ TRÍ LẠI";
+        }
+        return;
+      }
+
+      // ===== 2. Mở camera nếu chưa có =====
       if (!video.srcObject || !video.srcObject.active) {
         btn.textContent = "📷 ĐANG MỞ CAMERA...";
         if (!(await startCamera())) return;
       }
-
       capVideo.srcObject = video.srcObject;
       capVideo.style.filter = video.style.filter || "none";
       overlay.classList.add("active");
@@ -1661,7 +1747,11 @@ if (isGreenFilm) {
       capVideo.srcObject = null;
       isCapturing = false;
       btn.disabled = false;
-      if (isCanceled || !layoutPreview.querySelector("img")) {
+
+      // Nếu vẫn chưa có GPS → giữ nguyên thông báo cấp quyền
+      if (!window.__gpsCache) {
+        btn.textContent = "📍 CẤP QUYỀN VỊ TRÍ ĐỂ CHỤP";
+      } else if (isCanceled || !layoutPreview.querySelector("img")) {
         btn.textContent = "📸  🎀 BẮT ĐẦU CHỤP NÈ";
       } else {
         btn.textContent = "📸  🎀 CHỤP LẠI NÈ";
