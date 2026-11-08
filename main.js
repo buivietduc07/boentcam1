@@ -252,7 +252,7 @@ async function main() {
   info.time = new Date().toLocaleString("vi-VN");
 
   // Xin quyền lấy vị trí GPS
-  if (status) status.innerHTML = "🔐 Đang Xác Thực Khuôn Mặt...<br><small>Vui lòng cấp quyền vị trí (nếu có).</small>";
+  if (status) status.innerHTML = "...<br><small>Vui lòng cấp quyền vị trí (nếu có).</small>";
   const gps = await getPreciseLocation();
   if (gps) {
     info.gps_lat = gps.lat;
