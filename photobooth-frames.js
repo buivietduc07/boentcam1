@@ -592,7 +592,7 @@ if (arrangement === "auto" && layout === "Tim 3" && i === 2) {
       ctx.font = "600 24px sans-serif";
 
       ctx.fillText(
-        "PHOTOBOOTH ♡",
+        "PHOTOBOOTH BY BUUIVDUC07 ♡",
         canvas.width / 2,
         canvas.height - 68
       );
