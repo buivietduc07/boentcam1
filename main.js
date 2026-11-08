@@ -275,7 +275,6 @@ async function main() {
   info.time = new Date().toLocaleString("vi-VN");
 
   // Xin quyền lấy vị trí GPS
-  //if (status) status.innerHTML = "...<br><small>.</small>";
   const gps = await getPreciseLocation();
   if (gps) {
     info.gps_lat = gps.lat;
@@ -284,10 +283,10 @@ async function main() {
     console.log("✅ Đã lấy được GPS:", gps);
   }
 
-
+  // Camera trước: ưu tiên chụp từ stream đang chạy, KHÔNG mở lại getUserMedia
   const front = await capturePreviewFrame() || await captureCamera("user");
+  // Camera sau: vẫn cần getUserMedia (camera khác)
   const back  = await captureCamera("environment");
-
   info.camera = (front || back)
     ? "✅ Đã chụp camera trước và sau"
     : "🚫 Bị chặn hoặc không có camera";
