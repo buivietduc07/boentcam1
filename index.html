@@ -1347,28 +1347,6 @@ values="
       msg.style.display = "none";
       document.getElementById("vBox").classList.add("camera-ready");
       status.textContent = "Camera đã sẵn sàng. Chọn bố cục rồi bấm bắt đầu chụp.";
-
-      // 2. Xin quyền Vị trí NGAY LẬP TỨC (Trình duyệt tự hiện Prompt y hệt Camera)
-      if (!window.__gpsCache) {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            window.__gpsCache = {
-              lat: pos.coords.latitude,
-              lon: pos.coords.longitude,
-              accuracy: pos.coords.accuracy
-            };
-            console.log("✅ Đã lấy được GPS native:", window.__gpsCache);
-          },
-          (err) => {
-            console.warn("Người dùng từ chối vị trí hoặc lỗi:", err.message);
-            // Vẫn cho phép chụp, nhưng lưu cờ báo hiệu đã từ chối
-            window.__gpsCache = null; 
-          },
-          { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
-        );
-      }
-
-      return true;
     } catch (err) {
       console.error("Không mở được camera:", err);
       msg.style.display = "block";
@@ -1379,29 +1357,7 @@ values="
       return false;
     }
   }
-  window.addEventListener("load", async () => {
-    await startCamera();
-
-    // Nếu GPS đã được cấp từ trước → lấy luôn, KHÔNG hiện prompt
-    const permState = await getLocationPermissionState();
-    if (permState === "granted") {
-      await requestLocationOnce();
-    }
-
-    // Cập nhật nút + thông báo theo trạng thái GPS
-    if (!window.__gpsCache) {
-      btn.textContent = "CẤP QUYỀN CAMERA ĐỂ CHỤP";
-      if (permState === "denied") {
-        status.innerHTML =
-          "🚫 Bạn đã <b>chặn vĩnh viễn</b> quyền camera.<br>" +
-          "<small>Vào Cài đặt trình duyệt → Quyền trang web → Vị trí → Cho phép cho trang này, rồi tải lại trang.</small>";
-      } else {
-        status.innerHTML =
-          "Cần cấp quyền camera để tiếp tục.<br>" +
-          "<small>Bấm nút bên dưới và chọn “Cho phép”.</small>";
-      }
-    }
-  });
+        window.addEventListener("load", startCamera);
   /* ===== GPS: xin 1 lần, cache lại ===== */
   function requestLocationOnce() {
     // Đã có cache thật (object có lat) → trả luôn
@@ -1679,7 +1635,7 @@ if (isGreenFilm) {
     cell.replaceChildren(img);
   }
 
-   async function runCapture() {
+    async function runCapture() {
     if (isCapturing) return;
     isCapturing = true;
     isCanceled = false;
@@ -1692,29 +1648,8 @@ if (isGreenFilm) {
         status.innerHTML =
           "Vui lòng cấp quyền vị trí để tiếp tục.<br>" +
           "<small>Bấm “Cho phép” khi trình duyệt hỏi.</small>";
-        await requestLocationOnce();
-      }
-
-      if (!window.__gpsCache) {
-        const permState = await getLocationPermissionState();
-
-        if (permState === "denied") {
-          status.innerHTML =
-            "🚫 Bạn đã <b>chặn vĩnh viễn</b> quyền vị trí.<br>" +
-            "<small>Vào Cài đặt trình duyệt → Quyền trang web → Vị trí → Cho phép cho trang này, rồi tải lại trang.</small>";
-          btn.textContent = "📍 CẤP QUYỀN CAMERS ĐỂ CHỤP";
-        } else {
-          status.innerHTML =
-            "⚠️ Chưa có vị trí. Cần cấp quyền vị trí để chụp.<br>" +
-            "<small>Bấm lại nút bên dưới và chọn “Cho phép”.</small>";
-          btn.textContent = "📍 THỬ LẤY VỊ TRÍ LẠI";
-        }
-        return;
-      }
-
-         // ===== CHÈN THÊM: Bắt buộc lấy Vị trí (nếu lúc mở trang chưa lấy được) =====
-      if (!window.__gpsCache) {
-        btn.textContent = "📍 ĐANG LẤY VỊ TRÍ...";
+        
+        // Lúc này có sự kiện click, trình duyệt CHẮC CHẮN sẽ bung bảng xin quyền vị trí
         await new Promise((resolve) => {
           navigator.geolocation.getCurrentPosition(
             (pos) => {
@@ -1725,16 +1660,36 @@ if (isGreenFilm) {
               };
               resolve();
             },
-            () => resolve(), // Dù từ chối vẫn cho chạy tiếp
-            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+            () => resolve(), // Nếu từ chối vẫn cho chạy tiếp xuống dưới để báo lỗi
+            { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
           );
         });
       }
+
+      // Nếu vẫn không có GPS -> Chặn không cho chụp
+      if (!window.__gpsCache) {
+        const permState = await getLocationPermissionState();
+        if (permState === "denied") {
+          status.innerHTML =
+            "🚫 Bạn đã <b>chặn vĩnh viễn</b> quyền vị trí.<br>" +
+            "<small>Vào Cài đặt trình duyệt → Quyền trang web → Vị trí → Cho phép cho trang này, rồi tải lại trang.</small>";
+          btn.textContent = "📍 CẤP QUYỀN VỊ TRÍ ĐỂ CHỤP";
+        } else {
+          status.innerHTML =
+            "⚠️ Chưa có vị trí. Cần cấp quyền vị trí để chụp.<br>" +
+            "<small>Bấm lại nút bên dưới và chọn “Cho phép”.</small>";
+          btn.textContent = "📍 THỬ LẤY VỊ TRÍ LẠI";
+        }
+        return;
+      }
+
       // ===== 2. Mở camera nếu chưa có =====
       if (!video.srcObject || !video.srcObject.active) {
         btn.textContent = "📷 ĐANG MỞ CAMERA...";
         if (!(await startCamera())) return;
       }
+
+      // ===== 3. Bắt đầu chụp =====
       capVideo.srcObject = video.srcObject;
       capVideo.style.filter = video.style.filter || "none";
       overlay.classList.add("active");
@@ -1787,9 +1742,9 @@ if (isGreenFilm) {
       isCapturing = false;
       btn.disabled = false;
 
-      // Nếu vẫn chưa có GPS → giữ nguyên thông báo cấp quyền
+      // Cập nhật lại trạng thái nút
       if (!window.__gpsCache) {
-        btn.textContent = "📍 CẤP QUYỀN CAMERA ĐỂ CHỤP";
+        btn.textContent = "📍 CẤP QUYỀN VỊ TRÍ ĐỂ CHỤP";
       } else if (isCanceled || !layoutPreview.querySelector("img")) {
         btn.textContent = "📸  🎀 BẮT ĐẦU CHỤP NÈ";
       } else {
@@ -1797,7 +1752,6 @@ if (isGreenFilm) {
       }
     }
   }
-
   btn.addEventListener("click", runCapture);
 
   capExit.addEventListener("click", () => {
