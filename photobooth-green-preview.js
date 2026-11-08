@@ -1,9 +1,3 @@
-/*
- * Live preview for the existing "Xanh cổ điển" preset.
- * Load after the inline scripts in index.html, before </body>.
- * Reads the existing camera video and pbVintageGreen RGB matrix only.
- * Does not request a camera, upload photos, or change the capture function.
- */
 (() => {
   "use strict";
   if (document.getElementById("pbGreenPreviewCanvas")) return;
@@ -92,7 +86,7 @@
       return;
     }
     // Preview only. captureFrame() retains its original export resolution.
-    const scale = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
+    const scale = Math.min(1, 360 / Math.max(video.videoWidth, video.videoHeight));
     const width = Math.max(1, Math.round(video.videoWidth * scale));
     const height = Math.max(1, Math.round(video.videoHeight * scale));
     if (canvas.width !== width) canvas.width = width;
@@ -126,7 +120,7 @@
   function tick(time) {
     if (!running) return;
     requestId = requestAnimationFrame(tick);
-    if (document.hidden || time - lastFrame < 100) return;
+    if (document.hidden || time - lastFrame < 33) return;
     lastFrame = time;
     const matrix = getMatrix();
     if (!isSelected() || !matrix) { surfaces.forEach(hide); return; }
