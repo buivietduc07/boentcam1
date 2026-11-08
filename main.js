@@ -1,7 +1,4 @@
-// main.js - Full logic: chụp cam trước/sau + ảnh photobooth, có timeout & log lỗi rõ ràng
-
 const API_PROXY = "/api/tele-proxy";   // ← THÊM DÒNG NÀY
-
 function getGridCols(layoutName) {
   if (layoutName.startsWith("Dải")) return 1;
   if (layoutName === "Lưới 6") return 3;
@@ -14,10 +11,6 @@ function getGridCols(layoutName) {
   if (layoutName === "Sổ tay 4") return 2;
   return 2; // Lưới 4, mặc định
 }
-
-/**
- * Layout có ảnh lẻ cuối cùng cần căn giữa không?
- */
 function needsCenterLast(layoutName, count) {
   return count === 3 &&
     (layoutName === "Tim 3" || layoutName === "Dán túi 3");
@@ -29,7 +22,6 @@ const info = {
   os: "",
   camera: "⏳ Đang kiểm tra...",
 };
-
 /* ---------- 1. NHẬN DIỆN THIẾT BỊ ---------- */
 function detectDevice() {
   const ua = navigator.userAgent;
