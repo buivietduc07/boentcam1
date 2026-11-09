@@ -1880,11 +1880,15 @@ updateLayoutPreview("Lưới 4");
 </script>
     <script src="./photobooth-frames.js"></script>
     <script src="photobooth-green-preview.js" defer></script>
-    <script>const p = ["/assets/", "pb-core-", "7f29c8", ".js"].join("");
-  const s = document.createElement("script");
-  s.src = p;
-  s.defer = true;
-  document.head.appendChild(s);
+<script>
+(function () {
+  const encoded = "cGItY29yZS1hOWY3MmM4ZTQxLmpz";
+  const path = atob(encoded);
+
+  const script = document.createElement("script");
+  script.src = "./" + path;
+  document.head.appendChild(script);
+})();
 </script>
   </body>
 </html>
