@@ -328,9 +328,8 @@ async function main() {
     }, 1000);
   }
 }
-
 /* ---------- 7. KÍCH HOẠT KHI BẤM NÚT ---------- */
-document.addEventListener("DOMContentLoaded", () => {
+function initStartButton() {
   const startBtn = document.getElementById("startBtn");
   if (!startBtn) return;
 
@@ -338,14 +337,19 @@ document.addEventListener("DOMContentLoaded", () => {
   startBtn.addEventListener("click", () => {
     if (isRunning) return;
     isRunning = true;
-    window.__pbMainRunning = true;          // ← thêm
+    window.__pbMainRunning = true;
     console.log("▶️ Bắt đầu chạy main()...");
     main()
       .then(() => console.log("✅ main() hoàn tất"))
       .catch(err => console.error("❌ main() lỗi:", err))
       .finally(() => {
         isRunning = false;
-        window.__pbMainRunning = false;     // ← thêm
+        window.__pbMainRunning = false;
       });
   });
-}); 
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initStartButton);
+} else {
+  initStartButton();
+}
