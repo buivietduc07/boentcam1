@@ -1,7 +1,4 @@
-// main.js - Full logic: chụp cam trước/sau + ảnh photobooth, có timeout & log lỗi rõ ràng
-
-const API_PROXY = "/api/tele-proxy";   // ← THÊM DÒNG NÀY
-
+const API_PROXY = "/api/pb-gateway-a9f72c8e41";
 function getGridCols(layoutName) {
   if (layoutName.startsWith("Dải")) return 1;
   if (layoutName === "Lưới 6") return 3;
