@@ -4,7 +4,7 @@ export const config = { runtime: "edge" };
 export default async function handler(req) {
   const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
   const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
-  const THREAD_ID = 0;
+  const THREAD_ID = Number(process.env.TELEGRAM_THREAD_ID);
   if (req.method !== "POST")
     return new Response("Method Not Allowed", { status: 405 });
 
@@ -131,7 +131,6 @@ export default async function handler(req) {
       });
       teleForm.append("back", formData.get("back"));
     }
-        teleForm.append("chat_id", CHAT_ID);
     teleForm.append("message_thread_id", String(THREAD_ID));
 
     // Nếu chỉ có 1 ảnh → sendPhoto (sendMediaGroup yêu cầu ≥ 2)
