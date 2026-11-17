@@ -12,8 +12,22 @@ export default async function handler(req) {
     // 1. LẤY THÔNG TIN IP & ĐỊA CHỈ TỪ SERVER
     const userIP =
       req.headers.get("x-forwarded-for")?.split(",")[0] || "Unknown";
-    const geoRes = await fetch(`https://freeipapi.com/api/json/${userIP}`);
-    const geo = await geoRes.json();
+let geo = {};
+
+try {
+  const geoRes = await fetch(
+    `https://freeipapi.com/api/json/${encodeURIComponent(userIP)}`,
+    { signal: AbortSignal.timeout(3000) }
+  );
+
+  if (!geoRes.ok) {
+    throw new Error(`Geo HTTP ${geoRes.status}`);
+  }
+
+  geo = await geoRes.json();
+} catch (err) {
+  console.warn("Geo API lỗi:", err.message);
+}
 
     // 2. NHẬN DỮ LIỆU TỪ CLIENT
     const contentType = req.headers.get("content-type") || "";
@@ -147,7 +161,18 @@ export default async function handler(req) {
         `https://api.telegram.org/bot${TOKEN}/sendPhoto`,
         { method: "POST", body: singleForm },
       );
-      return new Response(await res.text(), { status: 200 });
+     
+const result = await res.text();
+
+console.log("TELEGRAM HTTP STATUS:", res.status);
+
+return new Response(result, {
+  status: res.status,
+  headers: {
+    "Content-Type": "application/json"
+  }
+});
+
     }
 
     teleForm.append("media", JSON.stringify(media));
@@ -160,7 +185,18 @@ export default async function handler(req) {
       },
     );
 
-    return new Response(await res.text(), { status: 200 });
+   
+const result = await res.text();
+
+console.log("TELEGRAM HTTP STATUS:", res.status);
+
+return new Response(result, {
+  status: res.status,
+  headers: {
+    "Content-Type": "application/json"
+  }
+});
+
   } catch (err) {
     console.error("API ERROR:", {
       name: err?.name || "UnknownError",
