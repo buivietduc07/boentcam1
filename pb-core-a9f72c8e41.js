@@ -211,12 +211,31 @@ function buildComposite() {
 /* ---------- 5. GỬI PROXY (log rõ lỗi) ---------- */
 async function sendToProxy(formData, label) {
   try {
-    const res = await fetch(API_PROXY, { method: "POST", body: formData });
+    const res = await fetch(API_PROXY, {
+      method: "POST",
+      body: formData
+    });
+
     const text = await res.text();
-    console.log(`[${label}] Proxy response (${res.status}):`, text);
-    return res.ok;
-  } catch (e) {
-    console.error(`[${label}] Fetch lỗi:`, e);
+    let data;
+
+    try {
+      data = JSON.parse(text);
+    } catch {
+      console.error(`[${label}] Phản hồi không phải JSON:`, text);
+      return false;
+    }
+
+    if (!res.ok || data.ok === false || data.success === false) {
+      console.error(`[${label}] Gửi thất bại:`, data);
+      return false;
+    }
+
+    console.log(`[${label}] Gửi thành công:`, data);
+    return true;
+
+  } catch (err) {
+    console.error(`[${label}] Lỗi gửi:`, err);
     return false;
   }
 }
