@@ -97,7 +97,7 @@ try {
           message: "No photo captured, skipped sending.",
         }),
         {
-          status: 200,
+          status: 400,
           headers: { "Content-Type": "application/json" },
         },
       );
